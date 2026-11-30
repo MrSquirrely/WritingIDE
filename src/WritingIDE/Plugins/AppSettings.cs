@@ -14,6 +14,9 @@ public sealed class AppSettings {
     /// <summary>System (follow Windows), Light or Dark.</summary>
     public string Theme { get; set; } = "System";
 
+    /// <summary>The Muzzle accent colour: Coral, Lavender, Mint or Peach.</summary>
+    public string Accent { get; set; } = "Lavender";
+
     /// <summary>View > Name Lenses: CodeLens-style reference counts above the first mention of each name.</summary>
     public bool ShowNameLenses { get; set; } = true;
 

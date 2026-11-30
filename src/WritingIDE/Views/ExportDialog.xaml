@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:mz="http://schemas.muzzle.dev/wpf"
                  Title="Export" Width="760" Height="600" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
-                 Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontFamily="Segoe UI" FontSize="12">
+                 Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontSize="13">
   <DockPanel Margin="18,14,18,14">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button x:Name="ExportButton" Style="{StaticResource PrimaryDialogButton}" Content="Export..." IsDefault="True" Click="OnExport" AutomationProperties.Name="Export" />
@@ -17,11 +17,11 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
-      <ListBox x:Name="FormatList" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="OnFormatChanged" AutomationProperties.Name="Export format">
+      <ListBox x:Name="FormatList" mz:MuzzleAssist.CornerRadius="12" Padding="4" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="OnFormatChanged" AutomationProperties.Name="Export format">
         <ListBox.ItemTemplate>
           <DataTemplate>
             <StackPanel Margin="2,5">
-              <TextBlock FontWeight="SemiBold"><Run Text="{Binding Glyph, Mode=OneWay}" FontFamily="Segoe MDL2 Assets" /> <Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
+              <TextBlock FontWeight="SemiBold"><Run Text="{Binding Glyph, Mode=OneWay}" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
               <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" />
             </StackPanel>
           </DataTemplate>

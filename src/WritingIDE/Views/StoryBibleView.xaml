@@ -15,8 +15,8 @@
     </Grid.RowDefinitions>
 
     <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,14">
-      <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="6" Background="#68217A" Margin="0,0,14,0">
-        <TextBlock Text="&#xE8A4;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="14" Background="{DynamicResource AccentBrush}" Margin="0,0,14,0">
+        <TextBlock Text="&#xE8A4;" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
       <StackPanel VerticalAlignment="Center">
         <TextBlock FontSize="24" FontWeight="SemiBold">
@@ -51,10 +51,10 @@
           <ItemsControl ItemsSource="{Binding Project.Books}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,8" Margin="0,0,0,8" CornerRadius="4">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,8" Margin="0,0,0,8" CornerRadius="12">
                   <StackPanel>
                     <DockPanel>
-                      <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE82D;" Foreground="#8E5BB5" Margin="0,0,8,0" />
+                      <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE82D;" Foreground="{DynamicResource BookBrush}" Margin="0,0,8,0" />
                       <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" BorderThickness="0" Padding="0" Background="Transparent" />
                     </DockPanel>
                     <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True"

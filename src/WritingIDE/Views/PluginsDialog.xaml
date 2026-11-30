@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:mz="http://schemas.muzzle.dev/wpf"
                  Title="Extensions and API" Width="820" Height="660" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-                 Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontFamily="Segoe UI" FontSize="12">
+                 Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontSize="13">
   <DockPanel Margin="18,14,18,14">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Style="{StaticResource PrimaryDialogButton}" Content="Close" IsCancel="True" IsDefault="True" />
@@ -18,7 +18,7 @@
     <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0">
     <TabItem Header="Harper grammar checker">
     <!-- Harper -->
-    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18,14" Margin="0,8,0,0">
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18,14" Margin="0,8,0,0">
       <DockPanel>
         <DockPanel DockPanel.Dock="Top">
           <mz:ToggleSwitch x:Name="EnabledSwitch" DockPanel.Dock="Right" VerticalAlignment="Top"
@@ -38,7 +38,7 @@
           </StackPanel>
         </DockPanel>
 
-        <Border DockPanel.Dock="Top" x:Name="StatusBorder" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="4" Padding="10,6" Margin="0,14,0,0">
+        <Border DockPanel.Dock="Top" x:Name="StatusBorder" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="10,6" Margin="0,14,0,0">
           <TextBlock TextWrapping="Wrap">
             <Run x:Name="StatusDot" Text="&#x25CF;" Foreground="{DynamicResource SubtleTextBrush}" /> <Run x:Name="StatusText" Text="Disabled" />
           </TextBlock>
@@ -81,7 +81,7 @@
         <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,8,0,0"
                    Text="Download and install fetches the official harper-ls Windows build from github.com/Automattic/harper/releases into %LocalAppData%\WritingIDE\Plugins\Harper." />
 
-        <TextBox x:Name="TestOutput" Style="{StaticResource FormTextBox}" Margin="0,12,0,0" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas"
+        <TextBox x:Name="TestOutput" Style="{StaticResource FormTextBox}" Margin="0,12,0,0" IsReadOnly="True" TextWrapping="Wrap" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}"
                  VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" Background="{DynamicResource SurfaceAltBrush}"
                  mz:MuzzleAssist.Placeholder="Test runs Harper on a sample sentence and lists what it finds." />
       </DockPanel>
@@ -98,7 +98,7 @@
       <DockPanel Margin="0,8,0,0">
         <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,0,0,8">
           <Run Text="Extensions are .NET class libraries built against WritingIDE.Sdk. Put each in its own folder under" />
-          <Run x:Name="ExtensionsFolderText" FontFamily="Consolas" />
+          <Run x:Name="ExtensionsFolderText" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" />
           <Run Text="and restart WritingIDE, or install one from the Plugin list tab. They run with the same rights as WritingIDE, so install only extensions you trust. See the wiki and samples\SampleExtension to write one." />
         </TextBlock>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
@@ -145,17 +145,17 @@
           <TextBlock Text="Port" VerticalAlignment="Center" />
           <TextBox x:Name="ApiPortBox" Grid.Column="1" Style="{StaticResource FormTextBox}" Width="90" HorizontalAlignment="Left" Margin="0,3" LostFocus="OnApiPortChanged" AutomationProperties.Name="API port" />
           <TextBlock Grid.Row="1" Text="Token" VerticalAlignment="Center" />
-          <TextBox x:Name="ApiTokenBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormTextBox}" IsReadOnly="True" FontFamily="Consolas" Margin="0,3" AutomationProperties.Name="API token" />
+          <TextBox x:Name="ApiTokenBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormTextBox}" IsReadOnly="True" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Margin="0,3" AutomationProperties.Name="API token" />
           <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
             <Button Style="{StaticResource DialogButton}" Content="Copy" Click="OnCopyToken" />
             <Button Style="{StaticResource DialogButton}" Content="New token" Click="OnNewToken" ToolTip="Invalidates the old token" />
           </StackPanel>
         </Grid>
-        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="4" Padding="10,6" Margin="0,12,0,0">
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="10,6" Margin="0,12,0,0">
           <TextBlock x:Name="ApiStatusText" TextWrapping="Wrap" />
         </Border>
         <TextBlock Text="Try it" FontWeight="SemiBold" Margin="0,14,0,4" />
-        <TextBox x:Name="ApiExampleBox" Style="{StaticResource FormTextBox}" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="96" Background="{DynamicResource SurfaceAltBrush}" />
+        <TextBox x:Name="ApiExampleBox" Style="{StaticResource FormTextBox}" IsReadOnly="True" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="96" Background="{DynamicResource SurfaceAltBrush}" />
         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,6,0,0"
                    Text="The OpenAPI description at /api/openapi.json (no token needed) works with Postman, Swagger UI and code generators." />
       </StackPanel>

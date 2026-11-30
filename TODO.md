@@ -1,14 +1,12 @@
 # TODO
 
-## Finish the Muzzle UI migration
+## Muzzle UI follow-ups
 
-WritingIDE moved from HandyControls to [Muzzle UI](https://github.com/MrSquirrely/MuzzleUI) (`Muzzle.Theme` 1.2.1). Two features it still lacks keep the Visual Studio look from being complete. When each lands in a Muzzle release, update the package and fix everything it covers. The code marks each workaround with `TODO(MuzzleUI#86)` or `TODO(MuzzleUI#87)`.
+WritingIDE uses the [Muzzle UI](https://github.com/MrSquirrely/MuzzleUI) look (`Muzzle.Theme` 1.2.1): rounded cards, pill tabs, the pastel palettes and accents, and jelly motion. A few things are still done by hand in WritingIDE. Drop each one when Muzzle covers it.
 
-- [ ] **[MuzzleUI#86](https://github.com/MrSquirrely/MuzzleUI/issues/86): app-wide corner radius and elevation.**
-  - Apply the square or subtle shape and flat elevation once in `AppTheme.ApplyMuzzle` (`src/WritingIDE/Infrastructure/AppTheme.cs`), next to the custom palette, and in `Themes/Theme.xaml`.
-  - Drop the per-control radius overrides that this makes redundant, starting with `mz:MuzzleAssist.CornerRadius="0"` on the `IdeDataGrid` row style.
-  - Check the dialogs, menus, popups, toasts, the About dialog, text boxes, buttons, combo boxes, the Solution Explorer search bar, tree selection and the toggle switches in the Plugins dialog. Each should be square or nearly square and flat.
-- [ ] **[MuzzleUI#87](https://github.com/MrSquirrely/MuzzleUI/issues/87): compact density for DataGrid, TreeView, tabs, menus and toggles.**
-  - `MainWindow` already sets `mz:MuzzleAssist.Density="Compact"`. Once the DataGrid honours it, replace the hand-made row, cell and height setters in the `IdeDataGrid` style (`Themes/Theme.xaml`) with Muzzle's compact DataGrid. Keep only what the Error List needs beyond that.
-  - Remove the `MinHeight` setter on the Solution Explorer `TreeViewItem` style (`Views/MainWindow.xaml`) if compact tree items fit.
-  - Check the Error List, Find Results, Git changes, Solution Explorer, context menus, the main menu and the option dialogs' check boxes and toggles at compact density.
+- [ ] **[MuzzleUI#87](https://github.com/MrSquirrely/MuzzleUI/issues/87): compact density for DataGrid, TreeView and tabs.**
+  - `MainWindow` sets `mz:MuzzleAssist.Density="Compact"`. Once the DataGrid honours it, replace the row height, row margin and cell template in the `IdeDataGrid` style (`Themes/Theme.xaml`) with Muzzle's compact DataGrid. The code marks them with `TODO(MuzzleUI#87)`.
+  - Remove the `Padding` setter on the Solution Explorer `TreeViewItem` style (`Views/MainWindow.xaml`) if compact tree items fit.
+- [ ] **`Muzzle.TabItem` and `Muzzle.TreeViewItem` do not set `Foreground`.** Windows' own styles for those two set black, so text inside a tab page or a tree row stays black in the dark theme. `Themes/Theme.xaml` sets it in two implicit styles; remove them once Muzzle sets the foreground itself. Not reported to Muzzle yet.
+- [ ] **Document tabs and the dock.** The document well is a `TabControl` with its own pill tab style, because `mz:MuzzleDock` takes `DockTabItem`s declared in XAML and the documents come from `ItemsSource`. Move to `MuzzleDock` if it gains an items source: that would bring drag-to-split and floating tabs.
+- [ ] **Icons.** Tool bar, tree and tab icons are Segoe Fluent Icons glyphs. Muzzle's own `mz:MuzzleIcon` set (166 icons) would match the rest of the look, where it has an equivalent.

@@ -3,136 +3,117 @@
                     xmlns:mz="http://schemas.muzzle.dev/wpf">
 
   <!--
-    Muzzle supplies the control styles; the keys below layer a Visual Studio look on top. AppTheme switches Muzzle's
-    palette and accent through MuzzleThemeManager, which finds this slot.
-    TODO(MuzzleUI#86): square corners and flat elevation app-wide, once Muzzle has a shape setting.
+    Muzzle supplies the control styles, the palette and the accent. The keys below are the shell's own pieces, built
+    from Muzzle's shapes: rounded cards on the canvas, pill tabs, ghost tool buttons. AppTheme switches the palette and
+    accent through MuzzleThemeManager, which finds this slot.
   -->
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="pack://application:,,,/Muzzle.Theme;component/Themes/Muzzle.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- Colours come from the palette (Light.xaml or Dark.xaml), always through DynamicResource so the theme can switch live. -->
+  <!-- Colours come from AppTheme (Muzzle's tokens, plus Light.xaml or Dark.xaml), always through DynamicResource so the theme can switch live. -->
 
-  <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
-
-  <Style TargetType="Window" x:Key="IdeWindow">
-    <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="UseLayoutRounding" Value="True" />
-    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-  </Style>
+  <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
   <Style x:Key="Glyph" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- Title bar of a tool window (Solution Explorer, Error List, ...) -->
+  <!-- A panel of the shell: a soft, rounded card on the canvas. Put a PanelClip border inside to round its content. -->
+  <Style x:Key="PanelCard" TargetType="mz:Card" BasedOn="{StaticResource Muzzle.Card}">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="14" />
+    <Setter Property="mz:MuzzleAssist.ShadowDepth" Value="Subtle" />
+  </Style>
+
+  <Style x:Key="PanelClip" TargetType="Border">
+    <Setter Property="Margin" Value="1" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="mz:ClipHelper.CornerRadius" Value="13" />
+  </Style>
+
+  <!-- Title row of a panel (Solution Explorer, ...) -->
   <Style x:Key="ToolWindowHeader" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
-    <Setter Property="Padding" Value="6,3" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="14,12,12,4" />
   </Style>
 
-  <Style x:Key="ToolWindowTitle" TargetType="TextBlock">
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+  <Style x:Key="ToolWindowTitle" TargetType="TextBlock" BasedOn="{StaticResource Muzzle.Text.Overline}">
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- Flat tool bar button -->
-  <Style x:Key="ToolButton" TargetType="ButtonBase">
+  <!-- Filter or hint row above a tool window's content -->
+  <Style x:Key="ToolStrip" TargetType="Border">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="5,3" />
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Focusable" Value="False" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="ButtonBase">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
-            </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.4" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+    <Setter Property="Padding" Value="2,0,2,8" />
   </Style>
 
-  <Style x:Key="ToolToggleButton" TargetType="ToggleButton">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="6,2" />
-    <Setter Property="Margin" Value="0,0,4,0" />
+  <!-- Flat tool bar button: Muzzle's ghost button, sized for a tool bar -->
+  <Style x:Key="ToolButton" TargetType="ButtonBase" BasedOn="{StaticResource Muzzle.Button.Ghost}">
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinWidth" Value="30" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="Focusable" Value="False" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CheckedBrush}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
-            </Trigger>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="8" />
+    <Setter Property="mz:MuzzleAssist.Density" Value="Comfortable" />
+  </Style>
+
+  <!-- Filter chip: quiet when off, a soft accent chip when on -->
+  <Style x:Key="ToolToggleButton" TargetType="ToggleButton" BasedOn="{StaticResource Muzzle.ToggleButton}">
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="999" />
+    <Setter Property="mz:MuzzleAssist.ShadowDepth" Value="None" />
+    <Setter Property="mz:MuzzleAssist.HoverBackground" Value="{DynamicResource HoverBrush}" />
+    <Setter Property="mz:MuzzleAssist.PressedBackground" Value="{DynamicResource PressedBrush}" />
   </Style>
 
   <!-- Small "x" button on document tabs -->
   <Style x:Key="TabCloseButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
-    <Setter Property="Padding" Value="3" />
-    <Setter Property="Margin" Value="6,0,0,0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="999" />
     <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
   </Style>
 
-  <!-- Document well tabs -->
+  <!-- Document tabs: pills on the canvas; the open document's pill takes the accent -->
   <Style x:Key="DocumentTabItem" TargetType="TabItem">
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Muzzle.FocusVisual}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
-          <Border x:Name="Bd" Background="Transparent" Padding="8,3,3,3" Margin="0,0,1,0">
+          <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,5,6,5" Margin="0,0,4,4" mz:MuzzleAssist.Jelly="Press">
             <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            </Trigger>
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
-              <Setter Property="Foreground" Value="White" />
+              <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Muzzle.Shadow.Subtle}" />
+              <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
             </Trigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsSelected" Value="False" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
-              <Setter Property="Foreground" Value="White" />
-            </MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -142,22 +123,30 @@
   <!-- Keyed styles still sit on top of the Windows default style, which forces black text; always set Foreground. -->
   <Style x:Key="DocumentTabControl" TargetType="TabControl">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="ItemContainerStyle" Value="{StaticResource DocumentTabItem}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabControl">
           <DockPanel>
-            <Border x:Name="TabStrip" DockPanel.Dock="Top" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,0,0,2" Background="{DynamicResource ChromeBrush}">
-              <WrapPanel IsItemsHost="True" />
-            </Border>
-            <Border Background="{DynamicResource SurfaceBrush}">
-              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
-            </Border>
+            <WrapPanel x:Name="TabStrip" DockPanel.Dock="Top" IsItemsHost="True" Margin="2,0,0,2" />
+            <mz:Card x:Name="ContentCard" Style="{StaticResource PanelCard}">
+              <Border x:Name="ContentClip" Style="{StaticResource PanelClip}" Background="{DynamicResource SurfaceBrush}">
+                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+              </Border>
+            </mz:Card>
           </DockPanel>
           <ControlTemplate.Triggers>
-            <!-- Distraction-free mode hides the tabs -->
+            <!-- Distraction-free mode hides the tabs and lets the page fill the screen -->
             <Trigger Property="Tag" Value="Focus">
               <Setter TargetName="TabStrip" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="ContentCard" Property="mz:MuzzleAssist.CornerRadius" Value="0" />
+              <Setter TargetName="ContentCard" Property="mz:MuzzleAssist.ShadowDepth" Value="None" />
+              <Setter TargetName="ContentCard" Property="BorderThickness" Value="0" />
+              <Setter TargetName="ContentClip" Property="Margin" Value="0" />
+              <Setter TargetName="ContentClip" Property="CornerRadius" Value="0" />
+              <Setter TargetName="ContentClip" Property="mz:ClipHelper.CornerRadius" Value="0" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -165,63 +154,41 @@
     </Setter>
   </Style>
 
-  <!-- Tool window tabs (bottom of a tool window group) -->
-  <Style x:Key="ToolTabItem" TargetType="TabItem">
+  <!--
+    Windows' own TabItem and TreeViewItem styles set a black Foreground, and Muzzle's styles leave it alone, so the
+    text inside a tab page or a tree row would stay black in the dark theme. Set it for every tab and tree.
+  -->
+  <Style TargetType="TabItem" BasedOn="{StaticResource Muzzle.TabItem}">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TabItem">
-          <Border x:Name="Bd" Background="Transparent" Padding="8,3" BorderThickness="0,0,0,0">
-            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceBrush}" />
-              <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-            </Trigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsSelected" Value="False" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-            </MultiTrigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
   </Style>
 
-  <Style x:Key="ToolTabControl" TargetType="TabControl">
+  <Style TargetType="TreeViewItem" BasedOn="{StaticResource Muzzle.TreeViewItem}">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+
+  <!-- Tool window tabs: Muzzle's segmented strip with the sliding pill, a little tighter -->
+  <Style x:Key="ToolTabItem" TargetType="TabItem" BasedOn="{StaticResource Muzzle.TabItem}">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Padding" Value="12,5" />
+  </Style>
+
+  <Style x:Key="ToolTabControl" TargetType="TabControl" BasedOn="{StaticResource Muzzle.TabControl}">
     <Setter Property="ItemContainerStyle" Value="{StaticResource ToolTabItem}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TabControl">
-          <DockPanel>
-            <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
-              <StackPanel Orientation="Horizontal" IsItemsHost="True" />
-            </Border>
-            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
-          </DockPanel>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+    <Setter Property="Padding" Value="0,8,0,0" />
+    <Setter Property="Margin" Value="8" />
   </Style>
 
-  <Style TargetType="GridSplitter">
-    <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
+  <!-- The splitters are the gaps between the cards -->
+  <Style TargetType="GridSplitter" BasedOn="{StaticResource Muzzle.GridSplitter}">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
-  <!-- Error list / results grid -->
+  <!-- Error list / results grid: Muzzle's rounded rows at a list's height -->
   <Style x:Key="IdeDataGrid" TargetType="DataGrid" BasedOn="{StaticResource Muzzle.DataGrid}">
     <Style.Resources>
-      <!--
-        Muzzle's header padding (12,9) does not fit the 28 px header. An implicit style here, because the headers take
-        Muzzle's application-wide implicit style over ColumnHeaderStyle. TODO(MuzzleUI#87): Density="Compact" instead.
-      -->
+      <!-- An implicit style here, because the headers take Muzzle's application-wide implicit style over ColumnHeaderStyle. -->
       <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Muzzle.DataGridColumnHeader}">
-        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="Padding" Value="8,5" />
       </Style>
     </Style.Resources>
     <Setter Property="AutoGenerateColumns" Value="False" />
@@ -229,20 +196,18 @@
     <Setter Property="HeadersVisibility" Value="Column" />
     <Setter Property="GridLinesVisibility" Value="None" />
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="SelectionMode" Value="Single" />
     <Setter Property="CanUserResizeRows" Value="False" />
     <Setter Property="RowHeaderWidth" Value="0" />
-    <Setter Property="ColumnHeaderHeight" Value="28" />
-    <!-- Muzzle's MinRowHeight (40) would win over RowHeight. TODO(MuzzleUI#87): Density="Compact" instead. -->
-    <Setter Property="MinRowHeight" Value="26" />
-    <Setter Property="RowHeight" Value="26" />
+    <!-- Muzzle's MinRowHeight (40) suits a table; these are lists. TODO(MuzzleUI#87): Density="Compact" instead. -->
+    <Setter Property="MinRowHeight" Value="30" />
     <Setter Property="RowStyle">
       <Setter.Value>
-        <!-- Compact, Error List style rows instead of Muzzle's card rows. TODO(MuzzleUI#87): Density="Compact" instead. -->
         <Style TargetType="DataGridRow" BasedOn="{StaticResource Muzzle.DataGridRow}">
-          <Setter Property="Margin" Value="0" />
-          <Setter Property="MinHeight" Value="26" />
-          <Setter Property="mz:MuzzleAssist.CornerRadius" Value="0" />
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="Margin" Value="0,1" />
+          <Setter Property="MinHeight" Value="30" />
         </Style>
       </Setter.Value>
     </Setter>
@@ -252,7 +217,7 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="DataGridCell">
-                <Border Background="Transparent" Padding="6,0">
+                <Border Background="Transparent" Padding="8,0">
                   <ContentPresenter VerticalAlignment="Center" />
                 </Border>
               </ControlTemplate>
@@ -264,8 +229,8 @@
   </Style>
 
   <Style x:Key="FormLabel" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
-    <Setter Property="Margin" Value="0,10,0,3" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="Margin" Value="0,12,0,4" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
@@ -284,7 +249,9 @@
 
   <Style x:Key="LinkButton" TargetType="Button">
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Muzzle.FocusVisual}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -296,32 +263,39 @@
     </Setter>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" />
+        <Setter Property="Opacity" Value="0.7" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.5" />
       </Trigger>
     </Style.Triggers>
   </Style>
 
-  <!-- A big tile button, used on the start page and in dialogs -->
+  <!-- A big tile button, used on the start page and in dialogs: a small card that squishes when pressed -->
   <Style x:Key="TileButton" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="12,10" />
-    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="Margin" Value="0,0,0,10" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Muzzle.FocusVisual}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="14"
+                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" mz:MuzzleAssist.Jelly="Press">
             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TileHoverBrush}" />
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.5" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

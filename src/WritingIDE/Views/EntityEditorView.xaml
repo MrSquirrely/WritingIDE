@@ -17,12 +17,12 @@
 
       <!-- Header, like a class declaration -->
       <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
-        <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="6" Background="{Binding GlyphBrush}" Margin="0,0,14,0">
-          <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="14" Background="{Binding GlyphBrush}" Margin="0,0,14,0">
+          <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="{DynamicResource SurfaceBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock FontFamily="Consolas" FontSize="13">
-            <Run Text="{Binding KindName, Mode=OneWay}" Foreground="Blue" /><Run Text=" " /><Run Text="{Binding Entity.Name, Mode=OneWay}" Foreground="{Binding GlyphBrush, Mode=OneWay}" FontWeight="Bold" />
+          <TextBlock FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="13">
+            <Run Text="{Binding KindName, Mode=OneWay}" Foreground="{DynamicResource AccentTextBrush}" /><Run Text=" " /><Run Text="{Binding Entity.Name, Mode=OneWay}" Foreground="{Binding GlyphBrush, Mode=OneWay}" FontWeight="Bold" />
           </TextBlock>
           <TextBlock Text="{Binding Entity.Name}" FontSize="24" FontWeight="SemiBold" />
           <TextBlock Text="{Binding KindDescription}" Foreground="{DynamicResource SubtleTextBrush}" />
@@ -104,7 +104,7 @@
 
       <!-- Usage -->
       <StackPanel Grid.Row="1" Grid.Column="2">
-        <Border Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="10" Margin="0,10,0,0">
+        <Border Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,10,0,0">
           <StackPanel>
             <TextBlock FontWeight="SemiBold" Text="IntelliSense" />
             <TextBlock Text="{Binding TriggerHint}" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,0" />

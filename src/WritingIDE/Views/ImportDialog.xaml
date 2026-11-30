@@ -3,11 +3,11 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:mz="http://schemas.muzzle.dev/wpf"
                  Title="Import into project" Width="1100" Height="740" MinWidth="860" MinHeight="560"
-                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontFamily="Segoe UI" FontSize="12"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
                  NonClientAreaBackground="{DynamicResource ChromeBrush}">
   <DockPanel>
     <!-- Footer -->
-    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button x:Name="ImportButton" Style="{StaticResource PrimaryDialogButton}" Content="Import" IsDefault="True" IsEnabled="False" Click="OnImport" />
@@ -127,7 +127,7 @@
               <TextBlock Text="Prompt" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock x:Name="AiStatus" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,0,0,6" Visibility="Collapsed" />
-            <Border DockPanel.Dock="Bottom" Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="10,8" Margin="0,8,0,0">
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
               <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Content="Next: paste the reply" Click="OnNextStep" />
                 <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"
@@ -135,7 +135,7 @@
               </DockPanel>
             </Border>
             <TextBox x:Name="PromptBox" Style="{StaticResource FormTextBox}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="{DynamicResource SurfaceAltBrush}" />
+                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" Background="{DynamicResource SurfaceAltBrush}" />
           </DockPanel>
         </Grid>
       </TabItem>
@@ -166,17 +166,17 @@
               <Button Style="{StaticResource DialogButton}" Margin="0" Content="Clear" Click="OnClear" />
             </StackPanel>
             <TextBox x:Name="InputBox" Style="{StaticResource FormTextBox}" TextWrapping="Wrap" AcceptsReturn="True" AcceptsTab="True"
-                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" TextChanged="OnInputChanged"
+                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" TextChanged="OnInputChanged"
                      mz:MuzzleAssist.Placeholder="Paste the AI's reply here. Plain text or Markdown files work too: chapters are split at headings such as 'Chapter 1' or '# Prologue'." />
           </DockPanel>
 
           <DockPanel Grid.Column="2">
             <TextBlock DockPanel.Dock="Top" Text="Preview" FontSize="16" FontWeight="SemiBold" />
             <TextBlock DockPanel.Dock="Top" x:Name="SummaryText" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,8" Text="Nothing to import yet." />
-            <Border DockPanel.Dock="Bottom" x:Name="WarningsPanel" Background="{DynamicResource WarningPanelBrush}" BorderBrush="{DynamicResource WarningPanelBorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,8,0,0" Visibility="Collapsed">
+            <Border DockPanel.Dock="Bottom" x:Name="WarningsPanel" Background="{DynamicResource WarningPanelBrush}" BorderBrush="{DynamicResource WarningPanelBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8,6" Margin="0,8,0,0" Visibility="Collapsed">
               <StackPanel>
                 <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}">
-                  <Run Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" /> <Run Text="Warnings" />
+                  <Run Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" /> <Run Text="Warnings" />
                 </TextBlock>
                 <ItemsControl x:Name="WarningsList" Margin="0,4,0,0" MaxHeight="120">
                   <ItemsControl.Template>
@@ -201,8 +201,8 @@
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <DockPanel Margin="2,3">
-                    <Border DockPanel.Dock="Right" Background="{Binding ActionBrush}" CornerRadius="3" Padding="6,1" VerticalAlignment="Center" Margin="8,0,0,0">
-                      <TextBlock Text="{Binding Action}" Foreground="White" FontSize="11" />
+                    <Border DockPanel.Dock="Right" Background="{Binding ActionBrush}" CornerRadius="6" Padding="6,1" VerticalAlignment="Center" Margin="8,0,0,0">
+                      <TextBlock Text="{Binding Action}" Foreground="{DynamicResource SurfaceBrush}" FontSize="11" />
                     </Border>
                     <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="{Binding Glyph}" Foreground="{Binding GlyphBrush}" FontSize="15" Margin="0,0,10,0" />
                     <StackPanel>

@@ -193,7 +193,7 @@ public sealed class CommentMargin : Border {
 
         Border card = new() {
             Width = Width - (2 * CardMargin) - 1,
-            CornerRadius = new CornerRadius(4),
+            CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(8, 5, 6, 6),
             Child = content,

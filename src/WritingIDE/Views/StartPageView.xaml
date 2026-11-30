@@ -53,7 +53,7 @@
         </ItemsControl>
 
         <TextBlock Text="How it works" FontSize="18" Margin="0,28,0,10" />
-        <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" Padding="16,12">
+        <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="14" Padding="16,12">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
@@ -64,25 +64,25 @@
             </Grid.RowDefinitions>
             <Grid.Resources>
               <Style TargetType="TextBlock">
-                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="Margin" Value="0,3,18,3" />
                 <Setter Property="TextWrapping" Value="Wrap" />
               </Style>
             </Grid.Resources>
-            <TextBlock Grid.Row="0" FontFamily="Consolas" Foreground="{DynamicResource CharacterBrush}" Text="person." Margin="0,3,18,3" />
+            <TextBlock Grid.Row="0" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Foreground="{DynamicResource CharacterBrush}" Text="person." Margin="0,3,18,3" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="IntelliSense list of your characters (also character. / char.)" />
-            <TextBlock Grid.Row="1" FontFamily="Consolas" Foreground="{DynamicResource PlaceBrush}" Text="place." />
+            <TextBlock Grid.Row="1" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Foreground="{DynamicResource PlaceBrush}" Text="place." />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="Places (also location. / loc.)" />
-            <TextBlock Grid.Row="2" FontFamily="Consolas" Foreground="{DynamicResource ItemBrush}" Text="item." />
+            <TextBlock Grid.Row="2" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Foreground="{DynamicResource ItemBrush}" Text="item." />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="Items and objects. Also faction. / group. and event." />
-            <TextBlock Grid.Row="3" FontFamily="Consolas" Text="Ctrl+Space" />
+            <TextBlock Grid.Row="3" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Text="Ctrl+Space" />
             <TextBlock Grid.Row="3" Grid.Column="1" Text="Complete any story element name at the caret" />
-            <TextBlock Grid.Row="4" FontFamily="Consolas" Text="Ctrl+." />
+            <TextBlock Grid.Row="4" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Text="Ctrl+." />
             <TextBlock Grid.Row="4" Grid.Column="1" Text="Quick fixes for grammar and spelling squiggles" />
-            <TextBlock Grid.Row="5" FontFamily="Consolas" Text="F12 / Shift+F12" />
+            <TextBlock Grid.Row="5" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Text="F12 / Shift+F12" />
             <TextBlock Grid.Row="5" Grid.Column="1" Text="Go to a character's definition / find every mention" />
-            <TextBlock Grid.Row="6" FontFamily="Consolas" Text="F2" />
+            <TextBlock Grid.Row="6" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Text="F2" />
             <TextBlock Grid.Row="6" Grid.Column="1" Text="Rename a character everywhere in the manuscript" />
-            <TextBlock Grid.Row="7" FontFamily="Consolas" Text="F6" />
+            <TextBlock Grid.Row="7" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" Text="F6" />
             <TextBlock Grid.Row="7" Grid.Column="1" Text="Analyze the whole manuscript (the novel's 'build')" />
           </Grid>
         </Border>
@@ -102,7 +102,7 @@
         </Button>
         <Button Style="{StaticResource TileButton}" Command="{Binding Shell.OpenProjectCommand}">
           <DockPanel>
-            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE8DA;" FontSize="26" Foreground="#C09553" Margin="0,0,14,0" />
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE8DA;" FontSize="26" Foreground="{DynamicResource FolderBrush}" Margin="0,0,14,0" />
             <StackPanel>
               <TextBlock Text="Open a project" FontSize="14" FontWeight="SemiBold" />
               <TextBlock Text="Open an existing .novproj file." Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap" />

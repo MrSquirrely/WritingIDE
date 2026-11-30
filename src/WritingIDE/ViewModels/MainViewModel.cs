@@ -92,6 +92,7 @@ public sealed partial class MainViewModel : ObservableObject {
         OpenStoryBibleCommand = new RelayCommand(OpenStoryBible, () => HasProject);
         PluginsCommand = new RelayCommand(ShowPlugins);
         SetThemeCommand = new RelayCommand(parameter => Theme = AppTheme.Parse(parameter as string));
+        SetAccentCommand = new RelayCommand(parameter => Accent = AppTheme.ParseAccent(parameter as string));
         FindInFilesCommand = new RelayCommand(() => ShowFindAndReplace(replace: false), () => HasProject);
         ReplaceInFilesCommand = new RelayCommand(() => ShowFindAndReplace(replace: true), () => HasProject);
         ToggleDistractionFreeCommand = new RelayCommand(() => IsDistractionFree = !IsDistractionFree, () => IsDistractionFree || (ActiveChapter is not null));
@@ -107,6 +108,16 @@ public sealed partial class MainViewModel : ObservableObject {
             OnPropertyChanged(nameof(IsSystemTheme));
             OnPropertyChanged(nameof(IsLightTheme));
             OnPropertyChanged(nameof(IsDarkTheme));
+            // The title bar's accent swatches change the accent without going through the Accent property.
+            if (Settings is not null && (Settings.Accent != AppTheme.Accent.ToString())) {
+                Settings.Accent = AppTheme.Accent.ToString();
+                Settings.Save();
+            }
+            OnPropertyChanged(nameof(Accent));
+            OnPropertyChanged(nameof(IsCoralAccent));
+            OnPropertyChanged(nameof(IsLavenderAccent));
+            OnPropertyChanged(nameof(IsMintAccent));
+            OnPropertyChanged(nameof(IsPeachAccent));
         };
 
         Settings = AppSettings.Load();
@@ -152,6 +163,8 @@ public sealed partial class MainViewModel : ObservableObject {
     public ICommand PluginsCommand { get; }
 
     public ICommand SetThemeCommand { get; }
+
+    public ICommand SetAccentCommand { get; }
 
     public ICommand FindInFilesCommand { get; }
 
@@ -395,9 +408,27 @@ public sealed partial class MainViewModel : ObservableObject {
         set {
             Settings.Theme = value.ToString();
             Settings.Save();
-            AppTheme.Apply(value);
+            AppTheme.Apply(value, Accent);
         }
     }
+
+    /// <summary>View > Theme: the Muzzle accent colour. Saved in the user settings and applied immediately.</summary>
+    public Muzzle.Theme.MuzzleAccent Accent {
+        get => AppTheme.ParseAccent(Settings.Accent);
+        set {
+            Settings.Accent = value.ToString();
+            Settings.Save();
+            AppTheme.Apply(Theme, value);
+        }
+    }
+
+    public bool IsCoralAccent => Accent == Muzzle.Theme.MuzzleAccent.Coral;
+
+    public bool IsLavenderAccent => Accent == Muzzle.Theme.MuzzleAccent.Lavender;
+
+    public bool IsMintAccent => Accent == Muzzle.Theme.MuzzleAccent.Mint;
+
+    public bool IsPeachAccent => Accent == Muzzle.Theme.MuzzleAccent.Peach;
 
     public bool IsSystemTheme => Theme == ThemePreference.System;
 

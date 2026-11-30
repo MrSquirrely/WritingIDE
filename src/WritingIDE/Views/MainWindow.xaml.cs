@@ -35,7 +35,7 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
     private void UpdateSplitPane() {
         bool open = (_viewModel.SecondaryView is not null) && !_viewModel.IsDistractionFree;
         SplitPane.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SplitSplitterColumn.Width = open ? new GridLength(5) : new GridLength(0);
+        SplitSplitterColumn.Width = open ? new GridLength(8) : new GridLength(0);
         SplitPaneColumn.Width = open ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         SplitPaneColumn.MinWidth = open ? 200 : 0;
     }
@@ -101,6 +101,8 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
 
     private readonly List<(DefinitionBase Definition, GridLength Size)> _savedSizes = [];
 
+    private Thickness _savedMargin;
+
     /// <summary>Distraction-free writing: full screen, everything but the chapter hidden. Undone exactly on exit.</summary>
     private void ApplyDistractionFree(bool enabled) {
         UIElement[] chrome = [ToolBarHost, StatusBarHost, SolutionPanel, LeftSplitter, BottomSplitter, BottomPanel, RightSplitter, PropertiesPanel];
@@ -123,6 +125,8 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
                 row.MinHeight = 0;
                 row.Height = new GridLength(0);
             }
+            _savedMargin = MainGrid.Margin;
+            MainGrid.Margin = default;
             DocumentWell.Tag = "Focus";
             UpdateSplitPane();
             // MuzzleWindow's full screen hides the title bar and restores the previous bounds and state when turned off.
@@ -139,6 +143,7 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
                     row.MinHeight = size.IsStar ? 200 : (size.Value > 10 ? 80 : 0);
                 }
             }
+            MainGrid.Margin = _savedMargin;
             DocumentWell.Tag = null;
             UpdateSplitPane();
             SetChromeSafely(() => IsFullScreen = false);

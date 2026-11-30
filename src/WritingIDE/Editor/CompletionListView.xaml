@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Editor.CompletionListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             FontFamily="Segoe UI" FontSize="12" Foreground="{DynamicResource TextBrush}">
+             FontFamily="{DynamicResource Muzzle.FontFamily}" FontSize="13" Foreground="{DynamicResource TextBrush}">
   <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Border.Effect>
       <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.25" />
@@ -55,7 +55,7 @@
           <DataTemplate>
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" Foreground="{Binding GlyphBrush}"
-                         FontFamily="Segoe MDL2 Assets" FontSize="13" Width="20" VerticalAlignment="Center" />
+                         FontFamily="{StaticResource IconFont}" FontSize="13" Width="20" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource SubtleTextBrush}" Margin="12,0,2,0" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
