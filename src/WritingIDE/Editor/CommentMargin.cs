@@ -158,7 +158,7 @@ public sealed class CommentMargin : Border {
         header.SetResourceReference(TextBlock.ForegroundProperty, isThread ? "EventBrush" : "SubtleTextBrush");
         if (isThread) {
             header.FontWeight = FontWeights.SemiBold;
-            HandyControl.Controls.InfoElement.SetPlaceholder(box, "Note (optional)");
+            Muzzle.Theme.MuzzleAssist.SetPlaceholder(box, "Note (optional)");
         }
         header.MouseLeftButtonDown += (_, e) => {
             _editor.RevealComment(comment);

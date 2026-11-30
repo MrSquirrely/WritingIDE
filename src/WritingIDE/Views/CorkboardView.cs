@@ -125,7 +125,7 @@ public sealed class CorkboardView : UserControl {
         synopsis.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         synopsis.Margin = new Thickness(0, 4, 0, 4);
         synopsis.FontSize = 12;
-        HandyControl.Controls.InfoElement.SetPlaceholder(synopsis, "What happens in this chapter?");
+        Muzzle.Theme.MuzzleAssist.SetPlaceholder(synopsis, "What happens in this chapter?");
         synopsis.SetBinding(TextBox.TextProperty, new Binding(nameof(Chapter.Synopsis)) { Source = chapter, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
         body.Children.Add(synopsis);
 

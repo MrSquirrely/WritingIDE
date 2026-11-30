@@ -1,7 +1,7 @@
-<hc:Window x:Class="WritingIDE.Views.OptionsDialog" Icon="/Assets/WritingIDE.ico"
+<mz:MuzzleWindow x:Class="WritingIDE.Views.OptionsDialog" Icon="/Assets/WritingIDE.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:hc="https://handyorg.github.io/handycontrol"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
         Title="Project Properties" Width="760" Height="560" WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontFamily="Segoe UI" FontSize="12">
   <DockPanel Margin="14">
@@ -18,7 +18,7 @@
           <TextBlock Style="{StaticResource FormLabel}" Text="Genre" />
           <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Target word count" />
-          <hc:NumericUpDown Value="{Binding TargetWordCount}" Minimum="1000" Maximum="1000000" Increment="5000" Width="160" HorizontalAlignment="Left" />
+          <mz:NumericUpDown Value="{Binding TargetWordCount}" Minimum="1000" Maximum="1000000" Increment="5000" Width="160" HorizontalAlignment="Left" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Synopsis" />
           <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" Height="110" VerticalScrollBarVisibility="Auto" />
         </StackPanel>
@@ -52,7 +52,7 @@
                      Text="Words the spell checker accepts in this project. Story element names and aliases are accepted automatically." />
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <Button DockPanel.Dock="Right" Content="Add" Style="{StaticResource DialogButton}" Click="OnAddWord" />
-            <TextBox x:Name="NewWordBox" Style="{StaticResource FormTextBox}" hc:InfoElement.Placeholder="Word to accept, e.g. a made-up place name" />
+            <TextBox x:Name="NewWordBox" Style="{StaticResource FormTextBox}" mz:MuzzleAssist.Placeholder="Word to accept, e.g. a made-up place name" />
           </DockPanel>
           <Button DockPanel.Dock="Bottom" Content="Remove selected" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="10,3" Click="OnRemoveWord" />
           <ListBox x:Name="WordList" BorderBrush="{DynamicResource BorderBrush}" SelectionMode="Extended" />
@@ -60,4 +60,4 @@
       </TabItem>
     </TabControl>
   </DockPanel>
-</hc:Window>
+</mz:MuzzleWindow>

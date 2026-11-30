@@ -1,11 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:hc="https://handyorg.github.io/handycontrol">
+                    xmlns:mz="http://schemas.muzzle.dev/wpf">
 
-  <!-- HandyControls supplies the control styles; the keys below layer a Visual Studio look on top. -->
+  <!--
+    Muzzle supplies the control styles; the keys below layer a Visual Studio look on top. AppTheme switches Muzzle's
+    palette and accent through MuzzleThemeManager, which finds this slot.
+    TODO(MuzzleUI#86): square corners and flat elevation app-wide, once Muzzle has a shape setting.
+  -->
   <ResourceDictionary.MergedDictionaries>
-    <hc:ThemeResources AccentColor="#007ACC" />
-    <hc:Theme />
+    <ResourceDictionary Source="pack://application:,,,/Muzzle.Theme;component/Themes/Muzzle.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
   <!-- Colours come from the palette (Light.xaml or Dark.xaml), always through DynamicResource so the theme can switch live. -->
@@ -211,7 +214,16 @@
   </Style>
 
   <!-- Error list / results grid -->
-  <Style x:Key="IdeDataGrid" TargetType="DataGrid" BasedOn="{StaticResource DataGridBaseStyle}">
+  <Style x:Key="IdeDataGrid" TargetType="DataGrid" BasedOn="{StaticResource Muzzle.DataGrid}">
+    <Style.Resources>
+      <!--
+        Muzzle's header padding (12,9) does not fit the 28 px header. An implicit style here, because the headers take
+        Muzzle's application-wide implicit style over ColumnHeaderStyle. TODO(MuzzleUI#87): Density="Compact" instead.
+      -->
+      <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Muzzle.DataGridColumnHeader}">
+        <Setter Property="Padding" Value="6,2" />
+      </Style>
+    </Style.Resources>
     <Setter Property="AutoGenerateColumns" Value="False" />
     <Setter Property="IsReadOnly" Value="True" />
     <Setter Property="HeadersVisibility" Value="Column" />
@@ -220,22 +232,23 @@
     <Setter Property="SelectionMode" Value="Single" />
     <Setter Property="CanUserResizeRows" Value="False" />
     <Setter Property="RowHeaderWidth" Value="0" />
-    <Setter Property="hc:DataGridAttach.ShowRowNumber" Value="False" />
     <Setter Property="ColumnHeaderHeight" Value="28" />
+    <!-- Muzzle's MinRowHeight (40) would win over RowHeight. TODO(MuzzleUI#87): Density="Compact" instead. -->
+    <Setter Property="MinRowHeight" Value="26" />
     <Setter Property="RowHeight" Value="26" />
     <Setter Property="RowStyle">
       <Setter.Value>
-        <!-- Compact, Error List style rows instead of HandyControls' roomy card rows -->
-        <Style TargetType="DataGridRow" BasedOn="{StaticResource DataGridRowStyle}">
+        <!-- Compact, Error List style rows instead of Muzzle's card rows. TODO(MuzzleUI#87): Density="Compact" instead. -->
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource Muzzle.DataGridRow}">
           <Setter Property="Margin" Value="0" />
           <Setter Property="MinHeight" Value="26" />
-          <Setter Property="hc:BorderElement.CornerRadius" Value="0" />
+          <Setter Property="mz:MuzzleAssist.CornerRadius" Value="0" />
         </Style>
       </Setter.Value>
     </Setter>
     <Setter Property="CellStyle">
       <Setter.Value>
-        <Style TargetType="DataGridCell" BasedOn="{StaticResource DataGridCellStyle}">
+        <Style TargetType="DataGridCell" BasedOn="{StaticResource Muzzle.DataGridCell}">
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="DataGridCell">
@@ -256,15 +269,15 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
-  <!-- HandyControls text box with placeholder (hc:InfoElement.Placeholder) and clear button support -->
-  <Style x:Key="FormTextBox" TargetType="TextBox" BasedOn="{StaticResource TextBoxExtend}" />
+  <!-- Muzzle text box with placeholder (mz:MuzzleAssist.Placeholder) support -->
+  <Style x:Key="FormTextBox" TargetType="TextBox" BasedOn="{StaticResource Muzzle.TextBox}" />
 
-  <Style x:Key="DialogButton" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
+  <Style x:Key="DialogButton" TargetType="Button" BasedOn="{StaticResource Muzzle.Button}">
     <Setter Property="MinWidth" Value="90" />
     <Setter Property="Margin" Value="8,0,0,0" />
   </Style>
 
-  <Style x:Key="PrimaryDialogButton" TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
+  <Style x:Key="PrimaryDialogButton" TargetType="Button" BasedOn="{StaticResource Muzzle.Button.Primary}">
     <Setter Property="MinWidth" Value="90" />
     <Setter Property="Margin" Value="8,0,0,0" />
   </Style>

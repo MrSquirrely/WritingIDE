@@ -7,7 +7,7 @@ using WritingIDE.Core.Persistence;
 
 namespace WritingIDE.Views;
 
-public partial class NewProjectDialog : HandyControl.Controls.Window {
+public partial class NewProjectDialog : Muzzle.Theme.Controls.MuzzleWindow {
     public NewProjectDialog() {
         InitializeComponent();
         TemplateList.ItemsSource = ProjectTemplate.All;

@@ -1,7 +1,7 @@
-<hc:Window x:Class="WritingIDE.Views.InputDialog" Icon="/Assets/WritingIDE.ico"
+<mz:MuzzleWindow x:Class="WritingIDE.Views.InputDialog" Icon="/Assets/WritingIDE.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:hc="https://handyorg.github.io/handycontrol"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
         Width="440" SizeToContent="Height" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontFamily="Segoe UI" FontSize="12">
   <StackPanel Margin="18,16">
@@ -13,4 +13,4 @@
       <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
     </StackPanel>
   </StackPanel>
-</hc:Window>
+</mz:MuzzleWindow>

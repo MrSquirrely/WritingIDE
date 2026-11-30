@@ -37,7 +37,7 @@
 
   <ItemGroup>
     <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
-    <PackageReference Include="HandyControls" Version="3.7.0" />
+    <PackageReference Include="Muzzle.Theme" Version="1.2.1" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 

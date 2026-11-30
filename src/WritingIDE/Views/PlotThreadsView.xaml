@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Views.PlotThreadsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
              xmlns:inf="clr-namespace:WritingIDE.Infrastructure"
              Background="{DynamicResource SurfaceBrush}">
   <DockPanel Margin="24,16,24,16">
@@ -43,7 +43,7 @@
           <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Thread name" />
           <TextBlock Style="{StaticResource FormLabel}" Text="What it promises the reader" />
           <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
-                   VerticalContentAlignment="Top" hc:InfoElement.Placeholder="e.g. The compass always points to where Tobias died." AutomationProperties.Name="Thread description" />
+                   VerticalContentAlignment="Top" mz:MuzzleAssist.Placeholder="e.g. The compass always points to where Tobias died." AutomationProperties.Name="Thread description" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Status" />
           <ComboBox ItemsSource="{Binding DataContext.Statuses, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Thread.Status}" Width="160" HorizontalAlignment="Left" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Marked passages, in reading order (double-click to go there)" Margin="0,16,0,4" />

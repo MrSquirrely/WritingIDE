@@ -7,10 +7,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-using HandyControl.Controls;
-using HandyControl.Data;
-
 using Microsoft.Win32;
+
+using Muzzle.Theme.Controls;
 
 using WritingIDE.Core;
 using WritingIDE.Core.Analysis;
@@ -26,7 +25,7 @@ using WritingIDE.Plugins;
 using WritingIDE.Services;
 using WritingIDE.Views;
 
-using HcMessageBox = HandyControl.Controls.MessageBox;
+using HcMessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace WritingIDE.ViewModels;
 
@@ -1573,8 +1572,8 @@ public sealed partial class MainViewModel : ObservableObject {
     }
 
     private void ShowAbout() {
-        // A HandyControls Dialog: a modal overlay inside the main window, closed by hc:ControlCommands.Close.
-        Dialog.Show(new AboutView(Harper.IsRunning ? Harper.Status : null));
+        // A Muzzle Dialog: a modal overlay inside the main window, closed by mz:Dialog.CloseCommand.
+        _ = Dialog.Show(new AboutView(Harper.IsRunning ? Harper.Status : null));
     }
 
     // =====================================================================
@@ -1667,27 +1666,18 @@ public sealed partial class MainViewModel : ObservableObject {
         Error
     }
 
-    /// <summary>Shows a HandyControls Growl toast in the top-right corner of the document well.</summary>
+    /// <summary>Shows a Muzzle Growl toast in the top-right corner of the document well.</summary>
     public static void Notify(string message, NotificationKind kind = NotificationKind.Info) {
-        GrowlInfo info = new() {
+        _ = Growl.Show(new GrowlInfo {
             Message = message,
-            ShowDateTime = false,
-            WaitTime = kind == NotificationKind.Error ? 8 : 4
-        };
-        switch (kind) {
-            case NotificationKind.Success:
-                Growl.Success(info);
-                break;
-            case NotificationKind.Warning:
-                Growl.Warning(info);
-                break;
-            case NotificationKind.Error:
-                Growl.Error(info);
-                break;
-            default:
-                Growl.Info(info);
-                break;
-        }
+            Type = kind switch {
+                NotificationKind.Success => GrowlType.Success,
+                NotificationKind.Warning => GrowlType.Warning,
+                NotificationKind.Error => GrowlType.Error,
+                _ => GrowlType.Info
+            },
+            WaitTime = TimeSpan.FromSeconds(kind == NotificationKind.Error ? 8 : 4)
+        });
     }
 
     private void RaiseTitleChanged() {

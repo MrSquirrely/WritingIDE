@@ -9,7 +9,7 @@ using WritingIDE.Services;
 namespace WritingIDE.Views;
 
 /// <summary>Tools > Fonts: pick the editor font and size, and add or remove font files used only by WritingIDE.</summary>
-public partial class FontsDialog : HandyControl.Controls.Window {
+public partial class FontsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly bool _ready;
 
     public FontsDialog() {
@@ -47,7 +47,7 @@ public partial class FontsDialog : HandyControl.Controls.Window {
         }
     }
 
-    private void OnSizeChanged(object sender, HandyControl.Data.FunctionEventArgs<double> e) {
+    private void OnSizeChanged(object sender, RoutedPropertyChangedEventArgs<double> e) {
         if (_ready) {
             UpdatePreview();
         }
@@ -76,11 +76,11 @@ public partial class FontsDialog : HandyControl.Controls.Window {
             SearchBox.Text = "";
             LoadFonts(families.FirstOrDefault() ?? Selected?.Name);
             if (rejected.Count > 0) {
-                HandyControl.Controls.MessageBox.Show(this, "These files are not fonts WritingIDE can read:\n" + string.Join("\n", rejected), "Add Fonts", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Muzzle.Theme.Controls.MessageBox.Show(this, "These files are not fonts WritingIDE can read:\n" + string.Join("\n", rejected), "Add Fonts", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
-            HandyControl.Controls.MessageBox.Show(this, $"Could not add the fonts.\n\n{exception.Message}", "Add Fonts", MessageBoxButton.OK, MessageBoxImage.Error);
+            Muzzle.Theme.Controls.MessageBox.Show(this, $"Could not add the fonts.\n\n{exception.Message}", "Add Fonts", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -90,7 +90,7 @@ public partial class FontsDialog : HandyControl.Controls.Window {
         }
         string message = $"Remove '{choice.Name}' from WritingIDE?"
             + (choice.Name.Equals(FontLibrary.EditorFamilyName, StringComparison.OrdinalIgnoreCase) ? " The editor goes back to Cambria." : "");
-        if (HandyControl.Controls.MessageBox.Show(this, message, "Remove Font", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) {
+        if (Muzzle.Theme.Controls.MessageBox.Show(this, message, "Remove Font", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) {
             return;
         }
         bool wasEditorFont = choice.Name.Equals(FontLibrary.EditorFamilyName, StringComparison.OrdinalIgnoreCase);

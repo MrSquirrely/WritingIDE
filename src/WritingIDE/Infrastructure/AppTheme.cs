@@ -1,6 +1,9 @@
 using System.Windows;
+using System.Windows.Media;
 
 using Microsoft.Win32;
+
+using Muzzle.Theme;
 
 namespace WritingIDE.Infrastructure;
 
@@ -13,7 +16,7 @@ public enum ThemePreference {
 
 /// <summary>
 /// Switches between the light and dark palettes at runtime: swaps Themes/Light.xaml for Themes/Dark.xaml in the
-/// application resources (everything uses DynamicResource), switches HandyControls' own theme, and recolours the
+/// application resources (everything uses DynamicResource), switches Muzzle's palette to match, and recolours the
 /// shared brushes in <see cref="Visuals"/>.
 /// </summary>
 public static class AppTheme {
@@ -55,10 +58,27 @@ public static class AppTheme {
         else {
             merged.Add(palette);
         }
-        HandyControl.Themes.ThemeManager.Current.ApplicationTheme = dark ? HandyControl.Themes.ApplicationTheme.Dark : HandyControl.Themes.ApplicationTheme.Light;
+        ApplyMuzzle(palette, dark);
         Visuals.ApplyTheme(palette);
         IsDark = dark;
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Fits Muzzle's palette to ours: its surfaces, borders and text are derived from our chrome and text colours, and
+    /// its accent ramp from our accent, so the Muzzle-styled controls sit inside the Visual Studio look.
+    /// </summary>
+    private static void ApplyMuzzle(ResourceDictionary palette, bool dark) {
+        // An IDE should not wobble; Muzzle's jelly motion stays off whatever the Windows animation setting.
+        MuzzleThemeManager.MotionEnabled = false;
+        // Segoe UI, like Visual Studio, in place of Muzzle's embedded Atkinson Hyperlegible.
+        MuzzleThemeManager.ApplyFontFamily(new FontFamily("Segoe UI"));
+        MuzzleThemeManager.ApplyTheme(dark ? MuzzleTheme.Dark : MuzzleTheme.Light);
+        if ((palette["ChromeBrush"] is SolidColorBrush canvas)
+            && (palette["TextBrush"] is SolidColorBrush text)
+            && (palette["AccentBrush"] is SolidColorBrush accent)) {
+            MuzzleThemeManager.ApplyCustomPalette(canvas.Color, text.Color, accent.Color);
+        }
     }
 
     /// <summary>Windows stores "AppsUseLightTheme" = 0 when apps should be dark.</summary>

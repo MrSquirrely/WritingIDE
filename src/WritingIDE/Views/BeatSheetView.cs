@@ -159,7 +159,7 @@ public sealed class BeatSheetView : UserControl {
             notes.MinHeight = 44;
             notes.VerticalContentAlignment = VerticalAlignment.Top;
             notes.Margin = new Thickness(0, 8, 0, 8);
-            HandyControl.Controls.InfoElement.SetPlaceholder(notes, "How does your story hit this beat?");
+            Muzzle.Theme.MuzzleAssist.SetPlaceholder(notes, "How does your story hit this beat?");
             notes.SetBinding(TextBox.TextProperty, new Binding(nameof(Beat.Notes)) { Source = beat, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
             string before = beat.Notes;
             notes.LostFocus += (_, _) => {

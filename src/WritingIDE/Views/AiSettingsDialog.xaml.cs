@@ -9,7 +9,7 @@ using WritingIDE.ViewModels;
 namespace WritingIDE.Views;
 
 /// <summary>AI > AI Settings: provider, key (encrypted), model and endpoint, with a connection test.</summary>
-public partial class AiSettingsDialog : HandyControl.Controls.Window {
+public partial class AiSettingsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly MainViewModel _shell;
     private AiProviderKind _shown;
     private bool _ready;

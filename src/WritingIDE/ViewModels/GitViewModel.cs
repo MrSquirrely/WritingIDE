@@ -293,7 +293,7 @@ public sealed class GitViewModel : ObservableObject {
         }
         Message = "Pulling...";
         if (Report(await _git!.PullAsync(), "Pulled the latest changes. Reopen the project to load them.")) {
-            if (_shell.Project is { FilePath: string path } && (HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!,
+            if (_shell.Project is { FilePath: string path } && (Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!,
                 "Pulled the latest changes from the remote. Reload the project now to see them?", "Git Pull", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)) {
                 _shell.OpenProject(path);
             }

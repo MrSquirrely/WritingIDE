@@ -8,7 +8,7 @@ using WritingIDE.ViewModels;
 namespace WritingIDE.Views;
 
 /// <summary>Project properties, grammar rule configuration and the project dictionary.</summary>
-public partial class OptionsDialog : HandyControl.Controls.Window {
+public partial class OptionsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly NovelProject _project;
 
     public OptionsDialog(MainViewModel shell, NovelProject project) {

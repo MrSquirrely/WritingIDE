@@ -11,7 +11,7 @@ using WritingIDE.ViewModels;
 
 namespace WritingIDE.Views;
 
-public partial class MainWindow : HandyControl.Controls.Window {
+public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly MainViewModel _viewModel;
 
     public MainWindow(MainViewModel viewModel) {
@@ -100,7 +100,6 @@ public partial class MainWindow : HandyControl.Controls.Window {
     }
 
     private readonly List<(DefinitionBase Definition, GridLength Size)> _savedSizes = [];
-    private WindowState _savedState;
 
     /// <summary>Distraction-free writing: full screen, everything but the chapter hidden. Undone exactly on exit.</summary>
     private void ApplyDistractionFree(bool enabled) {
@@ -126,12 +125,8 @@ public partial class MainWindow : HandyControl.Controls.Window {
             }
             DocumentWell.Tag = "Focus";
             UpdateSplitPane();
-            _savedState = WindowState;
-            // HandyControl's IsFullScreen fails here (negative CaptionHeight), so: no title bar, maximized.
-            SetChromeSafely(() => {
-                ShowNonClientArea = false;
-                WindowState = WindowState.Maximized;
-            });
+            // MuzzleWindow's full screen hides the title bar and restores the previous bounds and state when turned off.
+            SetChromeSafely(() => IsFullScreen = true);
         }
         else {
             foreach ((DefinitionBase definition, GridLength size) in _savedSizes) {
@@ -146,10 +141,7 @@ public partial class MainWindow : HandyControl.Controls.Window {
             }
             DocumentWell.Tag = null;
             UpdateSplitPane();
-            SetChromeSafely(() => {
-                ShowNonClientArea = true;
-                WindowState = _savedState;
-            });
+            SetChromeSafely(() => IsFullScreen = false);
         }
     }
 

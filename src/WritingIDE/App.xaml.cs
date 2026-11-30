@@ -49,7 +49,7 @@ public partial class App : Application {
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e) {
         TryWriteRecoverySnapshot();
-        HandyControl.Controls.MessageBox.Show(
+        Muzzle.Theme.Controls.MessageBox.Show(
             $"{e.Exception.Message}\n\nYour unsaved work has been kept for recovery.",
             "WritingIDE - Unexpected error", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;

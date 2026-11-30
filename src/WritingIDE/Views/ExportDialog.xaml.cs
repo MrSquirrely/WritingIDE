@@ -11,7 +11,7 @@ using WritingIDE.ViewModels;
 namespace WritingIDE.Views;
 
 /// <summary>File > Export: DOCX, EPUB, PDF, Lulu print interior, Google Docs, Markdown, AI context, and formats added by extensions.</summary>
-public partial class ExportDialog : HandyControl.Controls.Window {
+public partial class ExportDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly MainViewModel _shell;
 
     public sealed record ScopeChoice(string Label, IReadOnlyList<Chapter> Chapters);

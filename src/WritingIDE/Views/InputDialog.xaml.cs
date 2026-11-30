@@ -3,7 +3,7 @@ using System.Windows;
 namespace WritingIDE.Views;
 
 /// <summary>A small prompt with an optional check box, used for Rename.</summary>
-public partial class InputDialog : HandyControl.Controls.Window {
+public partial class InputDialog : Muzzle.Theme.Controls.MuzzleWindow {
     public InputDialog(string title, string prompt, string value, string? optionText) {
         InitializeComponent();
         Title = title;

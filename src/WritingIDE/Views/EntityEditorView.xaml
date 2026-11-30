@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Views.EntityEditorView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
              Background="{DynamicResource SurfaceBrush}">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid Margin="28,20" MaxWidth="1100" HorizontalAlignment="Left">
@@ -36,11 +36,11 @@
         <TextBlock Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,2,0,0" Text="Editing the name here does not touch the manuscript. Use Rename (F2) to update every reference." TextWrapping="Wrap" />
 
         <TextBlock Style="{StaticResource FormLabel}" Text="Aliases" />
-        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Aliases, UpdateSourceTrigger=PropertyChanged}" hc:InfoElement.Placeholder="e.g. Liz, Lizzie, Miss Bennet" />
+        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Aliases, UpdateSourceTrigger=PropertyChanged}" mz:MuzzleAssist.Placeholder="e.g. Liz, Lizzie, Miss Bennet" />
         <TextBlock Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,2,0,0" Text="Comma separated: nicknames, surnames, titles. Aliases are highlighted and offered by IntelliSense too." TextWrapping="Wrap" />
 
         <TextBlock Style="{StaticResource FormLabel}" Text="Summary" />
-        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Summary, UpdateSourceTrigger=PropertyChanged}" hc:InfoElement.Placeholder="One or two sentences, shown in IntelliSense and Quick Info" TextWrapping="Wrap" AcceptsReturn="False" MinHeight="44" />
+        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Summary, UpdateSourceTrigger=PropertyChanged}" mz:MuzzleAssist.Placeholder="One or two sentences, shown in IntelliSense and Quick Info" TextWrapping="Wrap" AcceptsReturn="False" MinHeight="44" />
 
         <DockPanel Margin="0,14,0,3">
           <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding AddAttributeCommand}" Content="+ Add attribute" />
@@ -98,7 +98,7 @@
         <TextBlock Text="{Binding IncomingRelationships}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
 
         <TextBlock Style="{StaticResource FormLabel}" Text="Notes" />
-        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Notes, UpdateSourceTrigger=PropertyChanged}" hc:InfoElement.Placeholder="Backstory, research, anything else" VerticalContentAlignment="Top"
+        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Entity.Notes, UpdateSourceTrigger=PropertyChanged}" mz:MuzzleAssist.Placeholder="Backstory, research, anything else" VerticalContentAlignment="Top"
                  TextWrapping="Wrap" AcceptsReturn="True" MinHeight="160" VerticalScrollBarVisibility="Auto" FontFamily="Cambria" FontSize="14" />
       </StackPanel>
 

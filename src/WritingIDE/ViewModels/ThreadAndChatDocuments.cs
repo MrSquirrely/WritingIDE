@@ -101,7 +101,7 @@ public sealed class PlotThreadsDocumentViewModel : DocumentViewModel {
             return;
         }
         PlotThread thread = Selected.Thread;
-        if (HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!, $"Delete the plot thread '{thread.Name}' and its {Selected.Markers.Count} marked passage(s)? The text is not changed.",
+        if (Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!, $"Delete the plot thread '{thread.Name}' and its {Selected.Markers.Count} marked passage(s)? The text is not changed.",
                 "Plot Threads", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) {
             return;
         }

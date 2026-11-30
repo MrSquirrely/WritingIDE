@@ -355,7 +355,7 @@ public sealed partial class ChapterDocumentViewModel : DocumentViewModel {
 
     /// <summary>Replaces the chapter with a snapshot, after snapshotting the current text. Undoable with Ctrl+Z.</summary>
     public void RestoreSnapshot(ChapterSnapshot snapshot) {
-        MessageBoxResult answer = HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!,
+        MessageBoxResult answer = Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!,
             $"Replace the text of '{Chapter.Title}' with the snapshot '{snapshot.DisplayName}'?\n\nThe current text is saved as a snapshot first, and Ctrl+Z undoes the restore.",
             "Restore Snapshot", MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (answer != MessageBoxResult.OK) {
@@ -369,7 +369,7 @@ public sealed partial class ChapterDocumentViewModel : DocumentViewModel {
     }
 
     public void DeleteSnapshot(ChapterSnapshot snapshot) {
-        MessageBoxResult answer = HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!,
+        MessageBoxResult answer = Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!,
             $"Delete the snapshot '{snapshot.DisplayName}'? This cannot be undone.", "Delete Snapshot", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
         if (answer == MessageBoxResult.OK) {
             SnapshotStore.Delete(snapshot);

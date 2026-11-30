@@ -1,6 +1,6 @@
 # WritingIDE
 
-An IDE for novelists, modelled on Visual Studio. C# / WPF on .NET 10, styled with [HandyControls](https://www.nuget.org/packages/HandyControls).
+An IDE for novelists, modelled on Visual Studio. C# / WPF on .NET 10, styled with [Muzzle UI](https://github.com/MrSquirrely/MuzzleUI).
 
 Runs on Windows 10 and 11 (.NET 10 does not support older versions). The app is per-monitor DPI aware, so text stays sharp on monitors with different scaling.
 
@@ -365,14 +365,14 @@ WritingIDE is free software under the [GNU General Public License, version 3](LI
 
 Your novels are yours: the license covers the program, not what you write with it.
 
-WritingIDE uses AvalonEdit, HandyControls, DocumentFormat.OpenXml, PDFsharp and Velopack (all MIT), and can run Harper (Apache 2.0) as a separate program.
+WritingIDE uses AvalonEdit, Muzzle UI, DocumentFormat.OpenXml, PDFsharp and Velopack (all MIT), and can run Harper (Apache 2.0) as a separate program.
 
 ## Layout
 
 ```
 src/WritingIDE.Core     Model, persistence, import, grammar engine, analysis, exporters (DOCX, EPUB, PDF), AI clients and prompts, the plugin list and installer (no UI dependencies)
 src/WritingIDE.Sdk      The extension SDK: IWritingIdePlugin, IPluginHost, IProjectApi
-src/WritingIDE          WPF shell (HandyControls): AvalonEdit-based editor, IntelliSense, squiggles, tool windows, dialogs, Harper plugin (LSP client), extension loader, local REST API
+src/WritingIDE          WPF shell (Muzzle UI): AvalonEdit-based editor, IntelliSense, squiggles, tool windows, dialogs, Harper plugin (LSP client), extension loader, local REST API
 samples/                SampleExtension: a complete extension built on the SDK
 tests/                  xUnit tests for the grammar engine, analysis, import, export, AI clients and persistence
 ```

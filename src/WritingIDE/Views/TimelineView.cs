@@ -179,7 +179,7 @@ public sealed class TimelineView : UserControl {
 
         TextBox date = new() { Margin = new Thickness(0, 4, 0, 2), MinHeight = 26 };
         date.SetResourceReference(StyleProperty, "FormTextBox");
-        HandyControl.Controls.InfoElement.SetPlaceholder(date, "Story date, e.g. Day 3");
+        Muzzle.Theme.MuzzleAssist.SetPlaceholder(date, "Story date, e.g. Day 3");
         System.Windows.Automation.AutomationProperties.SetName(date, $"Story date of {chapter.Title}");
         date.SetBinding(TextBox.TextProperty, new Binding(nameof(Chapter.StoryDate)) { Source = chapter, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
         date.LostFocus += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, _model.Refresh);

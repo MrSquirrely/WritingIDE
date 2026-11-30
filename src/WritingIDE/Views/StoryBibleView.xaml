@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Views.StoryBibleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
              Background="{DynamicResource SurfaceBrush}">
   <Grid Margin="28,20">
     <Grid.ColumnDefinitions>
@@ -31,12 +31,12 @@
       <StackPanel DockPanel.Dock="Top">
         <TextBlock Style="{StaticResource FormLabel}" Text="Logline" Margin="0,0,0,3" />
         <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Project.Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
-                 hc:InfoElement.Placeholder="One or two sentences that sell the story" />
+                 mz:MuzzleAssist.Placeholder="One or two sentences that sell the story" />
         <TextBlock Style="{StaticResource FormLabel}" Text="Notes" />
       </StackPanel>
       <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Project.Notes, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" AcceptsTab="True"
                VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cambria" FontSize="15"
-               hc:InfoElement.Placeholder="Premise &amp; tone, themes, the world's rules, the relationship or plot arc, secrets and their rules, hooks for later..." />
+               mz:MuzzleAssist.Placeholder="Premise &amp; tone, themes, the world's rules, the relationship or plot arc, secrets and their rules, hooks for later..." />
     </DockPanel>
 
     <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -58,7 +58,7 @@
                       <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" BorderThickness="0" Padding="0" Background="Transparent" />
                     </DockPanel>
                     <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True"
-                             MinHeight="56" Margin="0,6,0,0" VerticalContentAlignment="Top" hc:InfoElement.Placeholder="What happens in this book" />
+                             MinHeight="56" Margin="0,6,0,0" VerticalContentAlignment="Top" mz:MuzzleAssist.Placeholder="What happens in this book" />
                   </StackPanel>
                 </Border>
               </DataTemplate>

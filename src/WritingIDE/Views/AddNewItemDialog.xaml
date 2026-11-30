@@ -1,7 +1,7 @@
-<hc:Window x:Class="WritingIDE.Views.AddNewItemDialog" Icon="/Assets/WritingIDE.ico"
+<mz:MuzzleWindow x:Class="WritingIDE.Views.AddNewItemDialog" Icon="/Assets/WritingIDE.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:hc="https://handyorg.github.io/handycontrol"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
         Title="Add New Item" Width="720" Height="460" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize" ShowInTaskbar="False" Background="{DynamicResource ChromeBrush}" FontFamily="Segoe UI" FontSize="12">
   <DockPanel>
@@ -46,4 +46,4 @@
       </Border>
     </Grid>
   </DockPanel>
-</hc:Window>
+</mz:MuzzleWindow>
