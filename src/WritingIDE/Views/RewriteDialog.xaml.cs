@@ -3,7 +3,7 @@ using System.Windows;
 namespace WritingIDE.Views;
 
 /// <summary>Shows an AI rewrite next to the original; the writer edits it and decides.</summary>
-public partial class RewriteDialog : HandyControl.Controls.Window {
+public partial class RewriteDialog : Muzzle.Theme.Controls.MuzzleWindow {
     public RewriteDialog(string original, string suggestion) {
         InitializeComponent();
         OriginalBox.Text = original;

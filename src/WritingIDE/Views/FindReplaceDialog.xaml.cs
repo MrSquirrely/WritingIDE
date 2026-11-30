@@ -8,7 +8,7 @@ using WritingIDE.ViewModels;
 namespace WritingIDE.Views;
 
 /// <summary>Find and Replace in Files (Ctrl+Shift+F / Ctrl+Shift+H). Modeless; results go to the Find Results window.</summary>
-public partial class FindReplaceDialog : HandyControl.Controls.Window {
+public partial class FindReplaceDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly MainViewModel _shell;
 
     public FindReplaceDialog(MainViewModel shell) {
@@ -85,7 +85,7 @@ public partial class FindReplaceDialog : HandyControl.Controls.Window {
         }
         string message = $"Replace {total} occurrence(s) of '{FindBox.Text}' with '{ReplaceBox.Text}' in {plans.Count} chapter(s)?\n\n" +
             "Open chapters can be undone with Ctrl+Z. Closed chapters change when you save.";
-        if (HandyControl.Controls.MessageBox.Show(this, message, "Replace All", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) {
+        if (Muzzle.Theme.Controls.MessageBox.Show(this, message, "Replace All", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) {
             return;
         }
         int replaced = _shell.ApplyReplaceInFiles(plans, FindBox.Text, ReplaceBox.Text);

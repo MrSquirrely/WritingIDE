@@ -11,7 +11,7 @@ using WritingIDE.ViewModels;
 
 namespace WritingIDE.Views;
 
-public partial class MainWindow : HandyControl.Controls.Window {
+public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly MainViewModel _viewModel;
 
     public MainWindow(MainViewModel viewModel) {
@@ -35,7 +35,7 @@ public partial class MainWindow : HandyControl.Controls.Window {
     private void UpdateSplitPane() {
         bool open = (_viewModel.SecondaryView is not null) && !_viewModel.IsDistractionFree;
         SplitPane.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SplitSplitterColumn.Width = open ? new GridLength(5) : new GridLength(0);
+        SplitSplitterColumn.Width = open ? new GridLength(8) : new GridLength(0);
         SplitPaneColumn.Width = open ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         SplitPaneColumn.MinWidth = open ? 200 : 0;
     }
@@ -100,7 +100,8 @@ public partial class MainWindow : HandyControl.Controls.Window {
     }
 
     private readonly List<(DefinitionBase Definition, GridLength Size)> _savedSizes = [];
-    private WindowState _savedState;
+
+    private Thickness _savedMargin;
 
     /// <summary>Distraction-free writing: full screen, everything but the chapter hidden. Undone exactly on exit.</summary>
     private void ApplyDistractionFree(bool enabled) {
@@ -124,14 +125,12 @@ public partial class MainWindow : HandyControl.Controls.Window {
                 row.MinHeight = 0;
                 row.Height = new GridLength(0);
             }
+            _savedMargin = MainGrid.Margin;
+            MainGrid.Margin = default;
             DocumentWell.Tag = "Focus";
             UpdateSplitPane();
-            _savedState = WindowState;
-            // HandyControl's IsFullScreen fails here (negative CaptionHeight), so: no title bar, maximized.
-            SetChromeSafely(() => {
-                ShowNonClientArea = false;
-                WindowState = WindowState.Maximized;
-            });
+            // MuzzleWindow's full screen hides the title bar and restores the previous bounds and state when turned off.
+            SetChromeSafely(() => IsFullScreen = true);
         }
         else {
             foreach ((DefinitionBase definition, GridLength size) in _savedSizes) {
@@ -144,12 +143,10 @@ public partial class MainWindow : HandyControl.Controls.Window {
                     row.MinHeight = size.IsStar ? 200 : (size.Value > 10 ? 80 : 0);
                 }
             }
+            MainGrid.Margin = _savedMargin;
             DocumentWell.Tag = null;
             UpdateSplitPane();
-            SetChromeSafely(() => {
-                ShowNonClientArea = true;
-                WindowState = _savedState;
-            });
+            SetChromeSafely(() => IsFullScreen = false);
         }
     }
 

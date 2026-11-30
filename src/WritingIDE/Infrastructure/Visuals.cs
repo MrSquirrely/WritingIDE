@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 using WritingIDE.Core.Grammar;
@@ -103,6 +104,15 @@ public static class Visuals {
         Copy(palette, "MessageBrush", MessageBrush);
         Copy(palette, "IconGreyBrush", IconBrush);
         Copy(palette, "SubtleTextBrush", SubtleBrush);
+    }
+
+    /// <summary>
+    /// Colours text that sits on a fill of a kind, status or accent colour. Those fills are deep in the light theme and
+    /// pastel in the dark one, so the text takes the surface colour: white on deep, dark on pastel.
+    /// </summary>
+    public static TextBlock OnColor(TextBlock text) {
+        text.SetResourceReference(TextBlock.ForegroundProperty, "SurfaceBrush");
+        return text;
     }
 
     /// <summary>A frozen brush for fixed colours that look the same in both themes.</summary>

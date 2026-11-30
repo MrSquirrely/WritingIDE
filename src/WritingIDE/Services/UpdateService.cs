@@ -129,6 +129,6 @@ public sealed class UpdateService : ObservableObject {
     }
 
     private static void Say(string message) {
-        HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!, message, "Check for Updates", MessageBoxButton.OK, MessageBoxImage.Information);
+        Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!, message, "Check for Updates", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

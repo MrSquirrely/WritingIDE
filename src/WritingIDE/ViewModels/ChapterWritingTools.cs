@@ -10,7 +10,7 @@ using WritingIDE.Core.Persistence;
 using WritingIDE.Editor;
 using WritingIDE.Infrastructure;
 
-using HcMessageBox = HandyControl.Controls.MessageBox;
+using HcMessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace WritingIDE.ViewModels;
 

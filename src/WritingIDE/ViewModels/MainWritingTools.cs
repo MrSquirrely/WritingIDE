@@ -374,7 +374,7 @@ public sealed partial class MainViewModel {
     }
 
     private static void ShowErrorMessage(string message) {
-        HandyControl.Controls.MessageBox.Show(Application.Current.MainWindow!, message, "WritingIDE", MessageBoxButton.OK, MessageBoxImage.Error);
+        Muzzle.Theme.Controls.MessageBox.Show(Application.Current.MainWindow!, message, "WritingIDE", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     /// <summary>The chapters an export or AI tool covers.</summary>

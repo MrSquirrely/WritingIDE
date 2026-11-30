@@ -8,7 +8,7 @@ using WritingIDE.Infrastructure;
 namespace WritingIDE.Views;
 
 /// <summary>Visual Studio style "Add New Item" dialog: chapters and every kind of story element.</summary>
-public partial class AddNewItemDialog : HandyControl.Controls.Window {
+public partial class AddNewItemDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private readonly NovelProject _project;
     private string _defaultName = "";
 

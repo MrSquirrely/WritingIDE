@@ -16,7 +16,7 @@ using WritingIDE.ViewModels;
 namespace WritingIDE.Views;
 
 /// <summary>Tools > Plugins: enable, locate, install and test the Harper grammar checker.</summary>
-public partial class PluginsDialog : HandyControl.Controls.Window {
+public partial class PluginsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private const string TestSentence = "Their going to the libary tomorow, and they has an big plan to bring there freinds.";
 
     private readonly MainViewModel _shell;
@@ -66,7 +66,7 @@ public partial class PluginsDialog : HandyControl.Controls.Window {
 
     private async void OnUninstall(object sender, RoutedEventArgs e) {
         string version = HarperInstaller.InstalledVersion ?? "harper-ls";
-        if (HandyControl.Controls.MessageBox.Show(this, $"Uninstall {version}? This stops the Harper plugin and deletes {HarperPlugin.InstallDirectory}.",
+        if (Muzzle.Theme.Controls.MessageBox.Show(this, $"Uninstall {version}? This stops the Harper plugin and deletes {HarperPlugin.InstallDirectory}.",
             "Uninstall Harper", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) {
             return;
         }

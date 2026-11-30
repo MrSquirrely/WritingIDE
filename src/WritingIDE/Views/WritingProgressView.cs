@@ -81,7 +81,7 @@ internal static class PlanningUi {
 
     /// <summary>A bordered panel in the app's card colours.</summary>
     public static Border Card(UIElement child, Thickness? padding = null) {
-        Border card = new() { Child = child, Padding = padding ?? new Thickness(14, 10, 14, 12), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1) };
+        Border card = new() { Child = child, Padding = padding ?? new Thickness(14, 10, 14, 12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1) };
         card.SetResourceReference(Border.BackgroundProperty, "PanelBrush");
         card.SetResourceReference(Border.BorderBrushProperty, "DividerBrush");
         return card;

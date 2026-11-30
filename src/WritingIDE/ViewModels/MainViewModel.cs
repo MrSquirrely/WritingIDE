@@ -7,10 +7,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-using HandyControl.Controls;
-using HandyControl.Data;
-
 using Microsoft.Win32;
+
+using Muzzle.Theme.Controls;
 
 using WritingIDE.Core;
 using WritingIDE.Core.Analysis;
@@ -26,7 +25,7 @@ using WritingIDE.Plugins;
 using WritingIDE.Services;
 using WritingIDE.Views;
 
-using HcMessageBox = HandyControl.Controls.MessageBox;
+using HcMessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace WritingIDE.ViewModels;
 
@@ -93,6 +92,7 @@ public sealed partial class MainViewModel : ObservableObject {
         OpenStoryBibleCommand = new RelayCommand(OpenStoryBible, () => HasProject);
         PluginsCommand = new RelayCommand(ShowPlugins);
         SetThemeCommand = new RelayCommand(parameter => Theme = AppTheme.Parse(parameter as string));
+        SetAccentCommand = new RelayCommand(parameter => Accent = AppTheme.ParseAccent(parameter as string));
         FindInFilesCommand = new RelayCommand(() => ShowFindAndReplace(replace: false), () => HasProject);
         ReplaceInFilesCommand = new RelayCommand(() => ShowFindAndReplace(replace: true), () => HasProject);
         ToggleDistractionFreeCommand = new RelayCommand(() => IsDistractionFree = !IsDistractionFree, () => IsDistractionFree || (ActiveChapter is not null));
@@ -108,6 +108,16 @@ public sealed partial class MainViewModel : ObservableObject {
             OnPropertyChanged(nameof(IsSystemTheme));
             OnPropertyChanged(nameof(IsLightTheme));
             OnPropertyChanged(nameof(IsDarkTheme));
+            // The title bar's accent swatches change the accent without going through the Accent property.
+            if (Settings is not null && (Settings.Accent != AppTheme.Accent.ToString())) {
+                Settings.Accent = AppTheme.Accent.ToString();
+                Settings.Save();
+            }
+            OnPropertyChanged(nameof(Accent));
+            OnPropertyChanged(nameof(IsCoralAccent));
+            OnPropertyChanged(nameof(IsLavenderAccent));
+            OnPropertyChanged(nameof(IsMintAccent));
+            OnPropertyChanged(nameof(IsPeachAccent));
         };
 
         Settings = AppSettings.Load();
@@ -153,6 +163,8 @@ public sealed partial class MainViewModel : ObservableObject {
     public ICommand PluginsCommand { get; }
 
     public ICommand SetThemeCommand { get; }
+
+    public ICommand SetAccentCommand { get; }
 
     public ICommand FindInFilesCommand { get; }
 
@@ -396,9 +408,27 @@ public sealed partial class MainViewModel : ObservableObject {
         set {
             Settings.Theme = value.ToString();
             Settings.Save();
-            AppTheme.Apply(value);
+            AppTheme.Apply(value, Accent);
         }
     }
+
+    /// <summary>View > Theme: the Muzzle accent colour. Saved in the user settings and applied immediately.</summary>
+    public Muzzle.Theme.MuzzleAccent Accent {
+        get => AppTheme.ParseAccent(Settings.Accent);
+        set {
+            Settings.Accent = value.ToString();
+            Settings.Save();
+            AppTheme.Apply(Theme, value);
+        }
+    }
+
+    public bool IsCoralAccent => Accent == Muzzle.Theme.MuzzleAccent.Coral;
+
+    public bool IsLavenderAccent => Accent == Muzzle.Theme.MuzzleAccent.Lavender;
+
+    public bool IsMintAccent => Accent == Muzzle.Theme.MuzzleAccent.Mint;
+
+    public bool IsPeachAccent => Accent == Muzzle.Theme.MuzzleAccent.Peach;
 
     public bool IsSystemTheme => Theme == ThemePreference.System;
 
@@ -1573,8 +1603,8 @@ public sealed partial class MainViewModel : ObservableObject {
     }
 
     private void ShowAbout() {
-        // A HandyControls Dialog: a modal overlay inside the main window, closed by hc:ControlCommands.Close.
-        Dialog.Show(new AboutView(Harper.IsRunning ? Harper.Status : null));
+        // A Muzzle Dialog: a modal overlay inside the main window, closed by mz:Dialog.CloseCommand.
+        _ = Dialog.Show(new AboutView(Harper.IsRunning ? Harper.Status : null));
     }
 
     // =====================================================================
@@ -1667,27 +1697,18 @@ public sealed partial class MainViewModel : ObservableObject {
         Error
     }
 
-    /// <summary>Shows a HandyControls Growl toast in the top-right corner of the document well.</summary>
+    /// <summary>Shows a Muzzle Growl toast in the top-right corner of the document well.</summary>
     public static void Notify(string message, NotificationKind kind = NotificationKind.Info) {
-        GrowlInfo info = new() {
+        _ = Growl.Show(new GrowlInfo {
             Message = message,
-            ShowDateTime = false,
-            WaitTime = kind == NotificationKind.Error ? 8 : 4
-        };
-        switch (kind) {
-            case NotificationKind.Success:
-                Growl.Success(info);
-                break;
-            case NotificationKind.Warning:
-                Growl.Warning(info);
-                break;
-            case NotificationKind.Error:
-                Growl.Error(info);
-                break;
-            default:
-                Growl.Info(info);
-                break;
-        }
+            Type = kind switch {
+                NotificationKind.Success => GrowlType.Success,
+                NotificationKind.Warning => GrowlType.Warning,
+                NotificationKind.Error => GrowlType.Error,
+                _ => GrowlType.Info
+            },
+            WaitTime = TimeSpan.FromSeconds(kind == NotificationKind.Error ? 8 : 4)
+        });
     }
 
     private void RaiseTitleChanged() {

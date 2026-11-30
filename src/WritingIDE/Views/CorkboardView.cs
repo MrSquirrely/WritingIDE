@@ -102,13 +102,13 @@ public sealed class CorkboardView : UserControl {
         MainViewModel shell = _model.Shell;
 
         // The grip: the card's top edge, coloured by status. Dragging starts here, so text boxes stay usable.
-        Border grip = new() { Height = 22, CornerRadius = new CornerRadius(3, 3, 0, 0), Cursor = Cursors.SizeAll, ToolTip = "Drag to move this chapter" };
+        Border grip = new() { Height = 22, CornerRadius = new CornerRadius(11, 11, 0, 0), Cursor = Cursors.SizeAll, ToolTip = "Drag to move this chapter" };
         grip.SetResourceReference(Border.BackgroundProperty, StatusBrushKey(chapter.Status));
         DockPanel gripContent = new() { Margin = new Thickness(8, 0, 8, 0) };
-        TextBlock status = new() { Text = chapter.Status.ToString(), Foreground = Brushes.White, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        TextBlock status = Infrastructure.Visuals.OnColor(new TextBlock { Text = chapter.Status.ToString(), FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(status, Dock.Right);
         gripContent.Children.Add(status);
-        gripContent.Children.Add(new TextBlock { Text = $"#{number}", Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        gripContent.Children.Add(Infrastructure.Visuals.OnColor(new TextBlock { Text = $"#{number}", FontSize = 11, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }));
         grip.Child = gripContent;
 
         StackPanel body = new() { Margin = new Thickness(10, 6, 10, 8) };
@@ -125,7 +125,7 @@ public sealed class CorkboardView : UserControl {
         synopsis.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         synopsis.Margin = new Thickness(0, 4, 0, 4);
         synopsis.FontSize = 12;
-        HandyControl.Controls.InfoElement.SetPlaceholder(synopsis, "What happens in this chapter?");
+        Muzzle.Theme.MuzzleAssist.SetPlaceholder(synopsis, "What happens in this chapter?");
         synopsis.SetBinding(TextBox.TextProperty, new Binding(nameof(Chapter.Synopsis)) { Source = chapter, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
         body.Children.Add(synopsis);
 

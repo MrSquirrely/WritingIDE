@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Views.StoryBibleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
              Background="{DynamicResource SurfaceBrush}">
   <Grid Margin="28,20">
     <Grid.ColumnDefinitions>
@@ -15,8 +15,8 @@
     </Grid.RowDefinitions>
 
     <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,14">
-      <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="6" Background="#68217A" Margin="0,0,14,0">
-        <TextBlock Text="&#xE8A4;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="14" Background="{DynamicResource AccentBrush}" Margin="0,0,14,0">
+        <TextBlock Text="&#xE8A4;" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
       <StackPanel VerticalAlignment="Center">
         <TextBlock FontSize="24" FontWeight="SemiBold">
@@ -31,12 +31,12 @@
       <StackPanel DockPanel.Dock="Top">
         <TextBlock Style="{StaticResource FormLabel}" Text="Logline" Margin="0,0,0,3" />
         <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Project.Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
-                 hc:InfoElement.Placeholder="One or two sentences that sell the story" />
+                 mz:MuzzleAssist.Placeholder="One or two sentences that sell the story" />
         <TextBlock Style="{StaticResource FormLabel}" Text="Notes" />
       </StackPanel>
       <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Project.Notes, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" AcceptsTab="True"
                VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cambria" FontSize="15"
-               hc:InfoElement.Placeholder="Premise &amp; tone, themes, the world's rules, the relationship or plot arc, secrets and their rules, hooks for later..." />
+               mz:MuzzleAssist.Placeholder="Premise &amp; tone, themes, the world's rules, the relationship or plot arc, secrets and their rules, hooks for later..." />
     </DockPanel>
 
     <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -51,14 +51,14 @@
           <ItemsControl ItemsSource="{Binding Project.Books}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,8" Margin="0,0,0,8" CornerRadius="4">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,8" Margin="0,0,0,8" CornerRadius="12">
                   <StackPanel>
                     <DockPanel>
-                      <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE82D;" Foreground="#8E5BB5" Margin="0,0,8,0" />
+                      <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE82D;" Foreground="{DynamicResource BookBrush}" Margin="0,0,8,0" />
                       <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" BorderThickness="0" Padding="0" Background="Transparent" />
                     </DockPanel>
                     <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True"
-                             MinHeight="56" Margin="0,6,0,0" VerticalContentAlignment="Top" hc:InfoElement.Placeholder="What happens in this book" />
+                             MinHeight="56" Margin="0,6,0,0" VerticalContentAlignment="Top" mz:MuzzleAssist.Placeholder="What happens in this book" />
                   </StackPanel>
                 </Border>
               </DataTemplate>

@@ -1,7 +1,7 @@
 <UserControl x:Class="WritingIDE.Views.AiChatView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
              Background="{DynamicResource SurfaceBrush}">
   <DockPanel Margin="24,16,24,16" MaxWidth="900">
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -16,7 +16,7 @@
       </StackPanel>
       <CheckBox DockPanel.Dock="Bottom" Content="Send the whole manuscript (best with Gemini; otherwise synopses plus the chapter you are working on)" IsChecked="{Binding IncludeFullText}" Margin="0,6,0,0" />
       <TextBox x:Name="InputBox" Style="{StaticResource FormTextBox}" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="False" TextWrapping="Wrap" MinHeight="40"
-               hc:InfoElement.Placeholder="Ask a question about your book and press Enter" KeyDown="OnInputKeyDown" AutomationProperties.Name="Question" />
+               mz:MuzzleAssist.Placeholder="Ask a question about your book and press Enter" KeyDown="OnInputKeyDown" AutomationProperties.Name="Question" />
     </DockPanel>
     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
       <ItemsControl ItemsSource="{Binding Messages}">

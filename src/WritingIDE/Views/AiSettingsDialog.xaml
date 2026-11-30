@@ -1,9 +1,9 @@
-<hc:Window x:Class="WritingIDE.Views.AiSettingsDialog" Icon="/Assets/WritingIDE.ico"
-           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-           xmlns:hc="https://handyorg.github.io/handycontrol"
-           Title="AI Settings" Width="620" SizeToContent="Height" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
-           Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontFamily="Segoe UI" FontSize="12">
+<mz:MuzzleWindow x:Class="WritingIDE.Views.AiSettingsDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="AI Settings" Width="620" SizeToContent="Height" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+                 Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}" FontSize="13">
   <StackPanel Margin="18,14,18,14">
     <TextBlock Text="AI Settings" FontSize="22" FontWeight="Light" />
     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,2,0,10"
@@ -11,7 +11,7 @@
 
     <TextBlock Style="{StaticResource FormLabel}" Text="Provider" />
     <ComboBox x:Name="ProviderBox" DisplayMemberPath="DisplayName" SelectionChanged="OnProviderChanged" AutomationProperties.Name="AI provider" />
-    <Border Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="10,6" Margin="0,8,0,0">
+    <Border Background="{DynamicResource InfoPanelBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,8,0,0">
       <StackPanel>
         <TextBlock x:Name="NotesText" TextWrapping="Wrap" />
         <Button x:Name="KeyLink" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OnOpenKeyPage" />
@@ -20,7 +20,7 @@
 
     <StackPanel x:Name="KeyPanel">
       <TextBlock Style="{StaticResource FormLabel}" Text="API key" />
-      <PasswordBox x:Name="KeyBox" hc:InfoElement.Placeholder="Paste your key" Style="{StaticResource PasswordBoxExtend}" AutomationProperties.Name="API key" />
+      <PasswordBox x:Name="KeyBox" mz:MuzzleAssist.Placeholder="Paste your key" Style="{StaticResource Muzzle.PasswordBox}" AutomationProperties.Name="API key" />
       <TextBlock Text="Stored encrypted for your Windows account (never in plain text, never in the project)." FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" Margin="0,2,0,0" />
     </StackPanel>
 
@@ -31,9 +31,9 @@
     </DockPanel>
 
     <TextBlock Style="{StaticResource FormLabel}" Text="Endpoint" />
-    <TextBox x:Name="EndpointBox" Style="{StaticResource FormTextBox}" FontFamily="Consolas" AutomationProperties.Name="Endpoint" />
+    <TextBox x:Name="EndpointBox" Style="{StaticResource FormTextBox}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" AutomationProperties.Name="Endpoint" />
 
-    <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="4" Padding="10,6" Margin="0,12,0,0">
+    <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="10,6" Margin="0,12,0,0">
       <TextBlock x:Name="ResultText" TextWrapping="Wrap" Text="Test sends a one-line prompt to check the key and model." />
     </Border>
 
@@ -43,4 +43,4 @@
       <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
     </StackPanel>
   </StackPanel>
-</hc:Window>
+</mz:MuzzleWindow>

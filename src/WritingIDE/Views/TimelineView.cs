@@ -179,7 +179,7 @@ public sealed class TimelineView : UserControl {
 
         TextBox date = new() { Margin = new Thickness(0, 4, 0, 2), MinHeight = 26 };
         date.SetResourceReference(StyleProperty, "FormTextBox");
-        HandyControl.Controls.InfoElement.SetPlaceholder(date, "Story date, e.g. Day 3");
+        Muzzle.Theme.MuzzleAssist.SetPlaceholder(date, "Story date, e.g. Day 3");
         System.Windows.Automation.AutomationProperties.SetName(date, $"Story date of {chapter.Title}");
         date.SetBinding(TextBox.TextProperty, new Binding(nameof(Chapter.StoryDate)) { Source = chapter, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
         date.LostFocus += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, _model.Refresh);
@@ -208,17 +208,17 @@ public sealed class TimelineView : UserControl {
             panel.Children.Add(warning);
         }
 
-        Border card = new() { Child = panel, Padding = new Thickness(8, 6, 8, 8), Margin = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1) };
+        Border card = new() { Child = panel, Padding = new Thickness(8, 6, 8, 8), Margin = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1) };
         card.SetResourceReference(Border.BackgroundProperty, "PanelBrush");
         card.SetResourceReference(Border.BorderBrushProperty, item.OrderWarning is null ? "DividerBrush" : "WarningBrush");
         return card;
     }
 
     private Border CreateEventChip(TimelineEvent timelineEvent) {
-        TextBlock text = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 11.5 };
+        TextBlock text = Visuals.OnColor(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 11.5 });
         text.Inlines.Add(new System.Windows.Documents.Run(timelineEvent.Entity.Name) { FontWeight = FontWeights.SemiBold });
         if (timelineEvent.Date.Length > 0) {
-            text.Inlines.Add(new System.Windows.Documents.Run($"  {timelineEvent.Date}") { Foreground = new SolidColorBrush(Color.FromArgb(0xDD, 0xFF, 0xFF, 0xFF)) });
+            text.Inlines.Add(new System.Windows.Documents.Run($"  {timelineEvent.Date}"));
         }
         Border chip = new() { Child = text, CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 3), Margin = new Thickness(0, 2, 0, 2), Cursor = Cursors.Hand, ToolTip = timelineEvent.Entity.Summary.Length > 0 ? timelineEvent.Entity.Summary : "Open event" };
         chip.SetResourceReference(Border.BackgroundProperty, "EventBrush");

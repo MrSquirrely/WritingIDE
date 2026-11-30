@@ -1,6 +1,6 @@
 # WritingIDE
 
-An IDE for novelists, modelled on Visual Studio. C# / WPF on .NET 10, styled with [HandyControls](https://www.nuget.org/packages/HandyControls).
+An IDE for novelists, modelled on Visual Studio. C# / WPF on .NET 10, styled with [Muzzle UI](https://github.com/MrSquirrely/MuzzleUI).
 
 Runs on Windows 10 and 11 (.NET 10 does not support older versions). The app is per-monitor DPI aware, so text stays sharp on monitors with different scaling.
 
@@ -8,7 +8,7 @@ You create a **project** (`.novproj`), then add **chapters** (like source files)
 
 A project is either a **novel** or a **series**. A series is like a solution with several projects: it holds several **books**, each with its own chapters, and every book shares the same characters, places, lore and **Series Bible** (premise, tone, themes, world rules and plot plan). Create one with **File > New Project > Book Series**, or turn a novel into a series with **Project > Convert to Series**. Add books from the Project menu, the Add New Item dialog or by right-clicking the series; move chapters between books from their right-click menu or the Book box in Properties.
 
-**View > Theme** switches between Light, Dark and Use Windows Setting (the default, which also follows Windows when you change it). The choice is saved per user. The palettes live in `src/WritingIDE/Themes/Light.xaml` and `Dark.xaml`, and every colour in the UI comes from them.
+WritingIDE wears the [Muzzle UI](https://github.com/MrSquirrely/MuzzleUI) look: rounded cards on a soft canvas, pill tabs, pastel colours and Muzzle's jelly motion (which follows the Windows *Animation effects* setting). **View > Theme** switches between Light, Dark and Use Windows Setting (the default, which also follows Windows when you change it), and picks the accent: Coral, Lavender (the default), Mint or Peach. The swatches in the title bar change the accent too. Both choices are saved per user. Surfaces, text, accent and status colours come from Muzzle's tokens (see `AppTheme.TokenMap` in `src/WritingIDE/Infrastructure/AppTheme.cs`); the colours Muzzle has no token for, such as the story element kinds, live in `src/WritingIDE/Themes/Light.xaml` and `Dark.xaml`.
 
 ## Install
 
@@ -236,7 +236,7 @@ What the host offers (SDK 1.2):
 | Member | Does |
 |---|---|
 | `RegisterRule`, `RegisterExporter`, `RegisterCommand` | A grammar rule, an export format, a command in the Extensions menu |
-| `RegisterToolWindow`, `ShowToolWindow` | A tool window of your own. It is listed in the Extensions menu, opens as a tab and can go in the second pane. `CreateContent` returns a WPF element, so the extension targets `net10.0-windows` with `<UseWPF>true</UseWPF>`. Use `SetResourceReference` with WritingIDE's brush keys (such as `TextBrush`, see `Themes/Light.xaml`) to follow the theme |
+| `RegisterToolWindow`, `ShowToolWindow` | A tool window of your own. It is listed in the Extensions menu, opens as a tab and can go in the second pane. `CreateContent` returns a WPF element, so the extension targets `net10.0-windows` with `<UseWPF>true</UseWPF>`. Use `SetResourceReference` with WritingIDE's brush keys (such as `TextBrush`, see `AppTheme.TokenMap`) to follow the theme |
 | `RegisterEditorCommand` | A command in the chapter editor's right-click menu. It receives an `EditorContext`: the chapter, the clicked offset, the selection, the word and the story element under the cursor. `IsAvailable` decides where it is listed |
 | `Editor` (`IEditorApi`) | The active chapter, caret and selection; `ReplaceSelection` (undoable) and `Select` (opens a chapter and reveals a range) |
 | `Storage` (`IPluginStorage`) | `GetSetting`/`SetSetting`: per-user settings, kept with a `DataDirectory` for your own files in `%LocalAppData%\WritingIDE\ExtensionData\<id>`. `GetProjectValue`/`SetProjectValue`: values saved in the `.novproj`, so they travel with the project |
@@ -365,14 +365,14 @@ WritingIDE is free software under the [GNU General Public License, version 3](LI
 
 Your novels are yours: the license covers the program, not what you write with it.
 
-WritingIDE uses AvalonEdit, HandyControls, DocumentFormat.OpenXml, PDFsharp and Velopack (all MIT), and can run Harper (Apache 2.0) as a separate program.
+WritingIDE uses AvalonEdit, Muzzle UI, DocumentFormat.OpenXml, PDFsharp and Velopack (all MIT), and can run Harper (Apache 2.0) as a separate program.
 
 ## Layout
 
 ```
 src/WritingIDE.Core     Model, persistence, import, grammar engine, analysis, exporters (DOCX, EPUB, PDF), AI clients and prompts, the plugin list and installer (no UI dependencies)
 src/WritingIDE.Sdk      The extension SDK: IWritingIdePlugin, IPluginHost, IProjectApi
-src/WritingIDE          WPF shell (HandyControls): AvalonEdit-based editor, IntelliSense, squiggles, tool windows, dialogs, Harper plugin (LSP client), extension loader, local REST API
+src/WritingIDE          WPF shell (Muzzle UI): AvalonEdit-based editor, IntelliSense, squiggles, tool windows, dialogs, Harper plugin (LSP client), extension loader, local REST API
 samples/                SampleExtension: a complete extension built on the SDK
 tests/                  xUnit tests for the grammar engine, analysis, import, export, AI clients and persistence
 ```

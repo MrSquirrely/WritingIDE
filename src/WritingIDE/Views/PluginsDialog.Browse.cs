@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using WritingIDE.Core.Plugins;
 using WritingIDE.Services;
 
-using HcMessageBox = HandyControl.Controls.MessageBox;
+using HcMessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace WritingIDE.Views;
 

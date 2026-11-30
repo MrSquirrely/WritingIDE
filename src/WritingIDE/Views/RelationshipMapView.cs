@@ -159,8 +159,8 @@ public sealed class RelationshipMapView : UserControl {
 
     private Border CreateNode(StoryEntity entity) {
         StackPanel content = new() { Orientation = Orientation.Horizontal };
-        content.Children.Add(new TextBlock { Text = entity.KindInfo.Glyph, FontFamily = IconFont, Foreground = Brushes.White, FontSize = 12, Margin = new Thickness(0, 1, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-        content.Children.Add(new TextBlock { Text = entity.Name, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        content.Children.Add(Visuals.OnColor(new TextBlock { Text = entity.KindInfo.Glyph, FontFamily = IconFont, FontSize = 12, Margin = new Thickness(0, 1, 6, 0), VerticalAlignment = VerticalAlignment.Center }));
+        content.Children.Add(Visuals.OnColor(new TextBlock { Text = entity.Name, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }));
         Border node = new() {
             Child = content,
             Padding = new Thickness(12, 5, 12, 6),

@@ -17,7 +17,7 @@ using WritingIDE.Services;
 namespace WritingIDE.Views;
 
 /// <summary>Import wizard: builds an AI prompt for the WritingIDE format, then parses and previews the pasted reply.</summary>
-public partial class ImportDialog : HandyControl.Controls.Window {
+public partial class ImportDialog : Muzzle.Theme.Controls.MuzzleWindow {
     private static readonly Brush NewBrush = Visuals.CreateBrush("#388A34");
     private static readonly Brush UpdateBrush = Visuals.CreateBrush("#007ACC");
     private static readonly Brush SkipBrush = Visuals.CreateBrush("#9A9A9A");
@@ -118,7 +118,7 @@ public partial class ImportDialog : HandyControl.Controls.Window {
         bool chapters = (ChaptersCheck.IsChecked == true) || (mode is ImportPromptMode.ConvertManuscript or ImportPromptMode.CombineSeries);
         ChapterCountPanel.Visibility = (mode == ImportPromptMode.DevelopMyIdea) && chapters ? Visibility.Visible : Visibility.Collapsed;
         MaterialLabel.Text = combine ? "Or paste material here (optional)" : fromChat ? "Paste it here instead (optional)" : mode == ImportPromptMode.DevelopMyIdea ? "Your story idea" : "Your draft or notes";
-        HandyControl.Controls.InfoElement.SetPlaceholder(MaterialBox, fromChat
+        Muzzle.Theme.MuzzleAssist.SetPlaceholder(MaterialBox, fromChat
             ? "Leave empty when the bible or manuscript is already in your AI chat: send this prompt in that same chat."
             : "Paste it here to include it in the prompt, or leave empty and paste it into the AI chat after the prompt.");
         ModeHint.Text = mode switch {
@@ -177,7 +177,7 @@ public partial class ImportDialog : HandyControl.Controls.Window {
             }
         }
         if (failed.Count > 0) {
-            HandyControl.Controls.MessageBox.Show(this, "Could not read:\n" + string.Join("\n", failed), "Add Files", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Muzzle.Theme.Controls.MessageBox.Show(this, "Could not read:\n" + string.Join("\n", failed), "Add Files", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         UpdatePrompt();
     }

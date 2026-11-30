@@ -19,7 +19,7 @@ public partial class App : Application {
         MainViewModel viewModel = new();
         _viewModel = viewModel;
         // Apply the saved theme before the first window is created, so nothing flashes in the wrong colours.
-        AppTheme.Apply(AppTheme.Parse(viewModel.Settings.Theme));
+        AppTheme.Apply(AppTheme.Parse(viewModel.Settings.Theme), AppTheme.ParseAccent(viewModel.Settings.Accent));
         MainWindow window = new(viewModel);
         MainWindow = window;
         window.Show();
@@ -49,7 +49,7 @@ public partial class App : Application {
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e) {
         TryWriteRecoverySnapshot();
-        HandyControl.Controls.MessageBox.Show(
+        Muzzle.Theme.Controls.MessageBox.Show(
             $"{e.Exception.Message}\n\nYour unsaved work has been kept for recovery.",
             "WritingIDE - Unexpected error", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;

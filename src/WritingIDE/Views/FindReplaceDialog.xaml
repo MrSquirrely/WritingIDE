@@ -1,16 +1,16 @@
-<hc:Window x:Class="WritingIDE.Views.FindReplaceDialog" Icon="/Assets/WritingIDE.ico"
-           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-           xmlns:hc="https://handyorg.github.io/handycontrol"
-           Title="Find and Replace" Width="520" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-           WindowStartupLocation="CenterOwner" Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}"
-           FontFamily="Segoe UI" FontSize="12" Foreground="{DynamicResource TextBrush}">
+<mz:MuzzleWindow x:Class="WritingIDE.Views.FindReplaceDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="Find and Replace" Width="520" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+                 WindowStartupLocation="CenterOwner" Background="{DynamicResource ChromeBrush}" NonClientAreaBackground="{DynamicResource ChromeBrush}"
+                 FontSize="13" Foreground="{DynamicResource TextBrush}">
   <StackPanel Margin="16,12,16,14">
     <TextBlock Text="Find what" Style="{StaticResource FormLabel}" Margin="0,0,0,3" />
-    <TextBox x:Name="FindBox" AutomationProperties.Name="Find what" Style="{StaticResource FormTextBox}" TextChanged="OnInputChanged" hc:InfoElement.Placeholder="Text or regular expression" />
+    <TextBox x:Name="FindBox" AutomationProperties.Name="Find what" Style="{StaticResource FormTextBox}" TextChanged="OnInputChanged" mz:MuzzleAssist.Placeholder="Text or regular expression" />
 
     <TextBlock Text="Replace with" Style="{StaticResource FormLabel}" />
-    <TextBox x:Name="ReplaceBox" AutomationProperties.Name="Replace with" Style="{StaticResource FormTextBox}" hc:InfoElement.Placeholder="Replacement (with regular expressions, $1 inserts group 1)" />
+    <TextBox x:Name="ReplaceBox" AutomationProperties.Name="Replace with" Style="{StaticResource FormTextBox}" mz:MuzzleAssist.Placeholder="Replacement (with regular expressions, $1 inserts group 1)" />
 
     <WrapPanel Margin="0,10,0,0">
       <CheckBox x:Name="MatchCaseCheck" Content="Match case" Margin="0,0,16,4" Checked="OnInputChanged" Unchecked="OnInputChanged" />
@@ -35,4 +35,4 @@
       <Button Style="{StaticResource DialogButton}" Content="Close" IsCancel="True" Click="OnClose" />
     </StackPanel>
   </StackPanel>
-</hc:Window>
+</mz:MuzzleWindow>
