@@ -157,6 +157,8 @@
   <!--
     Windows' own TabItem and TreeViewItem styles set a black Foreground, and Muzzle's styles leave it alone, so the
     text inside a tab page or a tree row would stay black in the dark theme. Set it for every tab and tree.
+    TODO(MuzzleUI#88): remove these two styles, and the Foreground setters on ToolTabItem and the Solution Explorer
+    TreeViewItem style, once Muzzle sets the foreground itself.
   -->
   <Style TargetType="TabItem" BasedOn="{StaticResource Muzzle.TabItem}">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />

@@ -1,55 +1,35 @@
 using System.Windows;
+using System.Windows.Controls;
 
-using WritingIDE.Core;
-using WritingIDE.Core.Grammar;
+using Muzzle.Theme.Controls;
+
 using WritingIDE.Core.Model;
 using WritingIDE.ViewModels;
 
 namespace WritingIDE.Views;
 
-/// <summary>Project properties, grammar rule configuration and the project dictionary.</summary>
-public partial class OptionsDialog : Muzzle.Theme.Controls.MuzzleWindow {
-    private readonly NovelProject _project;
+/// <summary>
+/// Project properties, grammar rule configuration and the project dictionary: a navigation pane, and one property
+/// grid for each page.
+/// </summary>
+public partial class OptionsDialog : MuzzleWindow {
+    private readonly PropertyGrid[] _pages;
 
     public OptionsDialog(MainViewModel shell, NovelProject project) {
         InitializeComponent();
-        _project = project;
-        ProjectPanel.DataContext = project;
-        RuleList.ItemsSource = shell.Grammar.Rules.Select(rule => new RuleOption(rule, project)).ToList();
-        WordList.ItemsSource = project.CustomDictionary;
+        _pages = [ProjectGrid, RulesGrid, DictionaryGrid];
+        ProjectGrid.SelectedObject = new ProjectPropertiesPage(project);
+        RulesGrid.SelectedObject = new GrammarRulesPage(shell.Grammar.Rules, project);
+        DictionaryGrid.SelectedObject = new DictionaryPage(project);
+        Navigation.SelectedIndex = 0;
     }
 
-    private void OnAddWord(object sender, RoutedEventArgs e) {
-        string word = NewWordBox.Text.Trim();
-        if ((word.Length > 0) && !_project.CustomDictionary.Contains(word, StringComparer.OrdinalIgnoreCase)) {
-            _project.CustomDictionary.Add(word);
+    private void OnPageChanged(object sender, SelectionChangedEventArgs e) {
+        if (_pages is null) {
+            return;
         }
-        NewWordBox.Clear();
-        NewWordBox.Focus();
-    }
-
-    private void OnRemoveWord(object sender, RoutedEventArgs e) {
-        foreach (string word in WordList.SelectedItems.Cast<string>().ToList()) {
-            _project.CustomDictionary.Remove(word);
-        }
-    }
-
-    public sealed class RuleOption(GrammarRule rule, NovelProject project) : ObservableObject {
-        public GrammarRule Rule { get; } = rule;
-
-        public string Summary => $"\u00B7 {Rule.Category} \u00B7 {Rule.Severity}";
-
-        public bool IsEnabled {
-            get => !project.DisabledRules.Contains(Rule.Id);
-            set {
-                if (value) {
-                    project.DisabledRules.Remove(Rule.Id);
-                }
-                else if (!project.DisabledRules.Contains(Rule.Id)) {
-                    project.DisabledRules.Add(Rule.Id);
-                }
-                OnPropertyChanged();
-            }
+        for (int index = 0; index < _pages.Length; index++) {
+            _pages[index].Visibility = index == Navigation.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }
