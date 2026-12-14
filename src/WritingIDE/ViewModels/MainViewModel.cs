@@ -7,7 +7,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-using Microsoft.Win32;
 
 using Muzzle.Theme.Controls;
 
@@ -613,8 +612,7 @@ public sealed partial class MainViewModel : ObservableObject {
     }
 
     private static string? PromptForText(string title, string prompt, string value) {
-        InputDialog dialog = new(title, prompt, value, null) { Owner = Application.Current.MainWindow };
-        return dialog.ShowDialog() == true ? dialog.Value : null;
+        return HcMessageBox.Prompt(Application.Current.MainWindow, prompt, title, value);
     }
 
     public GrammarEngine Grammar { get; }
@@ -688,7 +686,14 @@ public sealed partial class MainViewModel : ObservableObject {
 
     public string OutputText => _output.ToString();
 
-    public int SelectedBottomTab { get; set => SetProperty(ref field, value); }
+    /// <summary>The tool window to bring forward. Every assignment asks again, because the user can close or cover a tool window.</summary>
+    public int SelectedBottomTab {
+        get;
+        set {
+            field = value;
+            OnPropertyChanged();
+        }
+    }
 
     public string StatusText { get; set => SetProperty(ref field, value); } = "Ready";
 
@@ -798,7 +803,7 @@ public sealed partial class MainViewModel : ObservableObject {
 
     public void OpenProject(string? path = null) {
         if (path is null) {
-            OpenFileDialog dialog = new() {
+            Muzzle.Theme.Controls.MuzzleOpenFileDialog dialog = new() {
                 Title = "Open Project",
                 Filter = $"Novel projects (*{ProjectSerializer.Extension})|*{ProjectSerializer.Extension}|All files (*.*)|*.*"
             };
@@ -1186,9 +1191,9 @@ public sealed partial class MainViewModel : ObservableObject {
     }
 
     public void RenameChapter(Chapter chapter) {
-        InputDialog dialog = new("Rename Chapter", "Chapter title:", chapter.Title, null) { Owner = Application.Current.MainWindow };
-        if ((dialog.ShowDialog() == true) && !string.IsNullOrWhiteSpace(dialog.Value)) {
-            chapter.Title = dialog.Value.Trim();
+        string? title = HcMessageBox.Prompt(Application.Current.MainWindow, "Chapter title:", "Rename Chapter", chapter.Title);
+        if (!string.IsNullOrWhiteSpace(title)) {
+            chapter.Title = title.Trim();
         }
     }
 

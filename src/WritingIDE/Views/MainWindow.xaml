@@ -284,9 +284,12 @@
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem Header="_Start Page" Command="{Binding ShowStartPageCommand}" />
+        <MenuItem Header="Solution E_xplorer" Click="OnShowExplorer" />
+        <MenuItem Header="_Properties" Click="OnShowProperties" />
         <MenuItem Header="_Error List" Click="OnShowErrorList" />
         <MenuItem Header="_Output" Click="OnShowOutput" />
         <MenuItem Header="_Find Results" Click="OnShowFindResults" />
+        <MenuItem Header="_Git Changes" Click="OnShowGit" />
         <Separator />
         <MenuItem Header="_Highlight Story Elements" IsCheckable="True" IsChecked="{Binding HighlightStoryElements}" />
         <MenuItem Header="_Name Lenses" IsCheckable="True" IsChecked="{Binding ShowNameLenses}" ToolTip="Reference counts above the first mention of each name, like CodeLens" />
@@ -374,6 +377,8 @@
       <MenuItem Header="_Window">
         <MenuItem Header="_Split: Open in Second Pane" Command="{Binding OpenInSplitPaneCommand}" ToolTip="Shows the current document in a second pane beside this one" />
         <MenuItem Header="_Close Second Pane" Command="{Binding CloseSplitPaneCommand}" />
+        <Separator />
+        <MenuItem Header="_Reset Window Layout" Click="OnResetLayout" />
       </MenuItem>
       <MenuItem Header="_Help">
         <MenuItem Header="Check for _Updates..." Command="{Binding Updates.CheckCommand}" />
@@ -390,29 +395,29 @@
   <DockPanel>
 
     <!-- ================= Tool bar ================= -->
-    <Border x:Name="ToolBarHost" DockPanel.Dock="Top" Padding="10,0,10,6">
-      <StackPanel Orientation="Horizontal">
-        <Button Style="{StaticResource ToolButton}" Command="{Binding NewProjectCommand}" ToolTip="New Project (Ctrl+Shift+N)">
+    <ToolBarTray x:Name="ToolBarHost" DockPanel.Dock="Top" Margin="10,0,10,6">
+      <ToolBar>
+        <Button Focusable="False" Command="{Binding NewProjectCommand}" ToolTip="New Project (Ctrl+Shift+N)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F4;" Foreground="{DynamicResource BrandBrush}" />
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding OpenProjectCommand}" ToolTip="Open Project (Ctrl+Shift+O)">
+        <Button Focusable="False" Command="{Binding OpenProjectCommand}" ToolTip="Open Project (Ctrl+Shift+O)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE8DA;" Foreground="{DynamicResource FolderBrush}" />
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding SaveAllCommand}" ToolTip="Save All (Ctrl+S)">
+        <Button Focusable="False" Command="{Binding SaveAllCommand}" ToolTip="Save All (Ctrl+S)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE74E;" Foreground="{DynamicResource MessageBrush}" />
         </Button>
-        <Border Width="1" Margin="6,7" Background="{DynamicResource BorderBrush}" />
-        <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Undo" ToolTip="Undo (Ctrl+Z)">
+        <Separator />
+        <Button Focusable="False" Command="ApplicationCommands.Undo" ToolTip="Undo (Ctrl+Z)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE7A7;" />
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="ApplicationCommands.Redo" ToolTip="Redo (Ctrl+Y)">
+        <Button Focusable="False" Command="ApplicationCommands.Redo" ToolTip="Redo (Ctrl+Y)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE7A6;" />
         </Button>
-        <Border Width="1" Margin="6,7" Background="{DynamicResource BorderBrush}" />
-        <Button Style="{StaticResource ToolButton}" Command="{Binding BoldCommand}" ToolTip="Bold (Ctrl+B): wraps the selection or word in **" AutomationProperties.Name="Bold" Focusable="False">
+        <Separator />
+        <Button Focusable="False" Command="{Binding BoldCommand}" ToolTip="Bold (Ctrl+B): wraps the selection or word in **" AutomationProperties.Name="Bold">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE8DD;" />
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding ItalicCommand}" ToolTip="Italic (Ctrl+I): wraps the selection or word in *" AutomationProperties.Name="Italic" Focusable="False">
+        <Button Focusable="False" Command="{Binding ItalicCommand}" ToolTip="Italic (Ctrl+I): wraps the selection or word in *" AutomationProperties.Name="Italic">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE8DB;" />
         </Button>
         <ComboBox Width="170" Margin="4,1,2,1" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding EditorFont}" AutomationProperties.Name="Editor font"
@@ -430,107 +435,120 @@
         </ComboBox>
         <ComboBox Width="62" Margin="2,1,2,1" IsEditable="True" ItemsSource="{Binding FontSizes}" AutomationProperties.Name="Editor font size" ToolTip="Editor font size"
                   Text="{Binding EditorFontSize, UpdateSourceTrigger=LostFocus}" />
-        <Border Width="1" Margin="6,7" Background="{DynamicResource BorderBrush}" />
-        <Button Style="{StaticResource ToolButton}" Command="{Binding AddChapterCommand}" ToolTip="Add Chapter">
+        <Separator />
+        <Button Focusable="False" Command="{Binding AddChapterCommand}" ToolTip="Add Chapter">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Foreground="{DynamicResource IconGreyBrush}" />
             <TextBlock Text="Chapter" Margin="4,0,0,0" />
           </StackPanel>
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding AddEntityCommand}" CommandParameter="Character" ToolTip="Add Character">
+        <Button Focusable="False" Command="{Binding AddEntityCommand}" CommandParameter="Character" ToolTip="Add Character">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE77B;" Foreground="{DynamicResource CharacterBrush}" />
             <TextBlock Text="Character" Margin="4,0,0,0" />
           </StackPanel>
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding AddEntityCommand}" CommandParameter="Place" ToolTip="Add Place">
+        <Button Focusable="False" Command="{Binding AddEntityCommand}" CommandParameter="Place" ToolTip="Add Place">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE707;" Foreground="{DynamicResource PlaceBrush}" />
             <TextBlock Text="Place" Margin="4,0,0,0" />
           </StackPanel>
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding AddNewItemCommand}" ToolTip="Add New Item (Ctrl+Shift+A)">
+        <Button Focusable="False" Command="{Binding AddNewItemCommand}" ToolTip="Add New Item (Ctrl+Shift+A)">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Foreground="{DynamicResource SuccessBrush}" />
         </Button>
-        <Button Style="{StaticResource ToolButton}" Command="{Binding ImportCommand}" ToolTip="Import chapters and story elements, e.g. from an AI (Ctrl+Shift+I)">
+        <Button Focusable="False" Command="{Binding ImportCommand}" ToolTip="Import chapters and story elements, e.g. from an AI (Ctrl+Shift+I)">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" Foreground="{DynamicResource MessageBrush}" />
             <TextBlock Text="Import" Margin="4,0,0,0" />
           </StackPanel>
         </Button>
-        <Border Width="1" Margin="6,7" Background="{DynamicResource BorderBrush}" />
-        <Button Style="{StaticResource ToolButton}" Command="{Binding AnalyzeAllCommand}" ToolTip="Analyze Manuscript (F6)">
+        <Separator />
+        <Button Focusable="False" Command="{Binding AnalyzeAllCommand}" ToolTip="Analyze Manuscript (F6)">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" Foreground="{DynamicResource SuccessBrush}" />
             <TextBlock Text="Analyze" Margin="4,0,0,0" />
           </StackPanel>
         </Button>
-      </StackPanel>
-    </Border>
+      </ToolBar>
+    </ToolBarTray>
 
     <!-- ================= Status bar ================= -->
-    <Border x:Name="StatusBarHost" DockPanel.Dock="Bottom" Padding="18,7,18,9" TextElement.FontSize="12">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.Foreground="{DynamicResource SubtleTextBrush}">
-          <TextBlock Margin="16,0,0,0" FontWeight="SemiBold" Text="{Binding SprintText}" ToolTip="Writing sprint (F9 stops it)"
-                     Visibility="{Binding IsSprinting, Converter={StaticResource BoolToVisibility}}" />
-          <StackPanel Margin="16,0,0,0" Orientation="Horizontal" Cursor="Hand" Background="Transparent" MouseLeftButtonUp="OnTodayClicked"
-                      ToolTip="Words written today against your daily goal. Click for Writing Progress."
-                      Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="{Binding TodayText}" />
-            <ProgressBar Width="60" Height="5" Margin="6,1,0,0" VerticalAlignment="Center" Maximum="100" Value="{Binding TodayPercent, Mode=OneWay}"
-                         AutomationProperties.Name="Today's words against the daily goal">
-              <ProgressBar.Template>
-                <ControlTemplate TargetType="ProgressBar">
-                  <Grid>
-                    <Border x:Name="PART_Track" Background="{DynamicResource Muzzle.Brush.Track}" CornerRadius="3" />
-                    <Border x:Name="PART_Indicator" Background="{DynamicResource AccentBrush}" CornerRadius="3" HorizontalAlignment="Left" />
-                  </Grid>
-                </ControlTemplate>
-              </ProgressBar.Template>
-            </ProgressBar>
-          </StackPanel>
-          <TextBlock Margin="16,0,0,0" Text="{Binding ActiveChapter.Statistics.Words, StringFormat='{}{0:N0} words in chapter', FallbackValue=''}" />
-          <TextBlock Margin="16,0,0,0" Text="{Binding TotalWords, StringFormat='{}{0:N0} words total'}" Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}" />
-          <TextBlock Margin="16,0,0,0" Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
-            <Run Text="&#xEA39;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding ErrorCount, Mode=OneWay}" />
-            <Run Text="  &#xE7BA;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding WarningCount, Mode=OneWay}" />
-          </TextBlock>
-          <TextBlock Margin="16,0,0,0" Cursor="Hand" MouseLeftButtonUp="OnGitStatusClicked" ToolTip="Git Changes"
-                     Visibility="{Binding Git.IsRepository, Converter={StaticResource BoolToVisibility}}">
+    <StatusBar x:Name="StatusBarHost" DockPanel.Dock="Bottom">
+      <StatusBarItem DockPanel.Dock="Right" MinWidth="110">
+        <TextBlock>
+          <Run Text="Ln" /> <Run Text="{Binding CaretLine, Mode=OneWay}" /> <Run Text="  Col" /> <Run Text="{Binding CaretColumn, Mode=OneWay}" />
+        </TextBlock>
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Visibility="{Binding Git.IsRepository, Converter={StaticResource BoolToVisibility}}">
+        <Button Style="{StaticResource Muzzle.StatusBar.Button}" Click="OnGitStatusClicked" ToolTip="Git Changes" AutomationProperties.Name="Git Changes">
+          <TextBlock>
             <Run Text="&#xE8D4;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding Git.StatusBarText, Mode=OneWay}" />
           </TextBlock>
-          <TextBlock Margin="24,0,0,0" MinWidth="110">
-            <Run Text="Ln" /> <Run Text="{Binding CaretLine, Mode=OneWay}" /> <Run Text="  Col" /> <Run Text="{Binding CaretColumn, Mode=OneWay}" />
-          </TextBlock>
-        </StackPanel>
-        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
-      </DockPanel>
-    </Border>
+        </Button>
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock>
+          <Run Text="&#xEA39;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding ErrorCount, Mode=OneWay}" />
+          <Run Text="  &#xE7BA;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding WarningCount, Mode=OneWay}" />
+        </TextBlock>
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Text="{Binding TotalWords, StringFormat='{}{0:N0} words total'}" />
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right">
+        <StatusBarItem.Style>
+          <Style TargetType="StatusBarItem" BasedOn="{StaticResource Muzzle.StatusBarItem}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ActiveChapter}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StatusBarItem.Style>
+        <TextBlock Text="{Binding ActiveChapter.Statistics.Words, StringFormat='{}{0:N0} words in chapter', FallbackValue=''}" />
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
+        <Button Style="{StaticResource Muzzle.StatusBar.Button}" Click="OnTodayClicked" ToolTip="Words written today against your daily goal. Click for Writing Progress.">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding TodayText}" VerticalAlignment="Center" />
+            <ProgressBar Width="60" Margin="6,1,0,0" VerticalAlignment="Center" Maximum="100" Value="{Binding TodayPercent, Mode=OneWay}"
+                         AutomationProperties.Name="Today's words against the daily goal" />
+          </StackPanel>
+        </Button>
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Visibility="{Binding IsSprinting, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock FontWeight="SemiBold" Text="{Binding SprintText}" ToolTip="Writing sprint (F9 stops it)" />
+      </StatusBarItem>
+      <StatusBarItem>
+        <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+      </StatusBarItem>
+    </StatusBar>
 
-    <!-- ================= Main area ================= -->
-    <Grid x:Name="MainGrid" Margin="10,0,10,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="280" MinWidth="150" />
-        <ColumnDefinition Width="8" />
-        <ColumnDefinition Width="*" MinWidth="300" />
-        <ColumnDefinition Width="8" />
-        <ColumnDefinition Width="280" MinWidth="150" />
-      </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="*" MinHeight="200" />
-        <RowDefinition Height="8" />
-        <RowDefinition Height="230" MinHeight="80" />
-      </Grid.RowDefinitions>
+    <!-- ================= Main area: one dock. Panels can be dragged, split, floated, auto-hidden and closed; View brings them back. ================= -->
+    <Grid x:Name="WorkspaceHost" Margin="10,0,10,0">
+      <mz:MuzzleDock x:Name="Workspace" LayoutKey="main" TabDoubleClickAction="None" DocumentsSource="{Binding Documents}" Loaded="OnWorkspaceLoaded"
+                     TabClosing="OnDockTabClosing" TabHidden="OnDockTabHidden" ActiveDocumentChanged="OnDockActiveDocumentChanged">
+        <mz:MuzzleDock.DocumentHeaderTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding ToolTip}" MouseDown="OnTabHeaderMouseDown">
+              <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" FontSize="12" Margin="0,0,5,0" />
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </mz:MuzzleDock.DocumentHeaderTemplate>
+        <mz:MuzzleDock.DocumentTemplate>
+          <DataTemplate>
+            <ContentControl Content="{Binding View}" Focusable="False" />
+          </DataTemplate>
+        </mz:MuzzleDock.DocumentTemplate>
+        <mz:DockArea>
 
-      <!-- Solution Explorer -->
-      <mz:Card x:Name="SolutionPanel" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Style="{StaticResource PanelCard}">
-      <Border Style="{StaticResource PanelClip}">
-      <DockPanel>
-        <Border DockPanel.Dock="Top" Style="{StaticResource ToolWindowHeader}">
-          <TextBlock Style="{StaticResource ToolWindowTitle}" Text="Solution Explorer" />
-        </Border>
-        <mz:SearchBar DockPanel.Dock="Top" Margin="10,4,10,6" DebounceDelay="0"
+          <!-- Solution Explorer -->
+          <mz:DockPane mz:DockArea.Size="280" mz:DockArea.MinSize="150" Padding="0">
+            <mz:DockTabItem x:Name="ExplorerTab" Header="Solution Explorer" ContentId="explorer" CloseBehavior="Hide">
+              <DockPanel>
+        <mz:SearchBar DockPanel.Dock="Top" Margin="10,8,10,6" DebounceDelay="0"
                       mz:MuzzleAssist.Placeholder="Search Solution Explorer"
                       Text="{Binding SolutionFilter, UpdateSourceTrigger=PropertyChanged}"
                       Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}" />
@@ -548,8 +566,6 @@
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                 <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVisibility}}" />
-                <Setter Property="Padding" Value="2,4,10,4" />
-                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
               </Style>
             </TreeView.ItemContainerStyle>
           </TreeView>
@@ -564,77 +580,22 @@
             <Run Text="No items match '" /><Run Text="{Binding SolutionFilter, Mode=OneWay}" /><Run Text="'." />
           </TextBlock>
         </Grid>
-      </DockPanel>
-      </Border>
-      </mz:Card>
+              </DockPanel>
+            </mz:DockTabItem>
+          </mz:DockPane>
 
-      <GridSplitter x:Name="LeftSplitter" Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" HorizontalAlignment="Stretch" ResizeDirection="Columns" />
+          <mz:DockArea Orientation="Vertical" mz:DockArea.MinSize="300">
+            <!-- Documents, and the second pane beside them (Window > Split) -->
+            <mz:DockArea mz:DockArea.MinSize="200">
+              <mz:DockPane IsDocumentHost="True" KeepWhenEmpty="True" Padding="0" mz:DockArea.MinSize="200" />
+              <mz:DockPane Padding="0" mz:DockArea.MinSize="200">
+                <mz:DockTabItem x:Name="SecondPaneTab" Header="Second pane" ContentId="second" CloseBehavior="Hide" CanAutoHide="False" IsOpen="False" />
+              </mz:DockPane>
+            </mz:DockArea>
 
-      <!-- Document well, and the optional second (split) pane beside it -->
-      <Grid x:Name="EditorArea" Grid.Row="0" Grid.Column="2">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MinWidth="200" />
-          <ColumnDefinition x:Name="SplitSplitterColumn" Width="0" />
-          <ColumnDefinition x:Name="SplitPaneColumn" Width="0" />
-        </Grid.ColumnDefinitions>
-        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" ResizeDirection="Columns" />
-        <DockPanel x:Name="SplitPane" Grid.Column="2" Visibility="Collapsed">
-          <Border DockPanel.Dock="Top" Background="{DynamicResource BadgeBrush}" CornerRadius="10" Padding="12,5,6,5" Margin="2,0,0,6" HorizontalAlignment="Left"
-                  TextElement.Foreground="{DynamicResource BadgeTextBrush}">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Style="{StaticResource TabCloseButton}" Foreground="{DynamicResource BadgeTextBrush}" Command="{Binding CloseSplitPaneCommand}" ToolTip="Close the second pane" AutomationProperties.Name="Close second pane">
-                <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" FontSize="8" />
-              </Button>
-              <TextBlock VerticalAlignment="Center"><Run Text="&#xE89F;" FontFamily="{StaticResource IconFont}" /> <Run Text="{Binding SecondaryTitle, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
-            </DockPanel>
-          </Border>
-          <mz:Card Style="{StaticResource PanelCard}">
-            <Border Style="{StaticResource PanelClip}" Background="{DynamicResource SurfaceBrush}">
-              <ContentControl Content="{Binding SecondaryView}" Focusable="False" />
-            </Border>
-          </mz:Card>
-        </DockPanel>
-      <TabControl x:Name="DocumentWell" Grid.Column="0" Style="{StaticResource DocumentTabControl}"
-                  ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument, Mode=TwoWay}">
-        <TabControl.ItemTemplate>
-          <DataTemplate>
-            <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTip}" MouseDown="OnTabHeaderMouseDown">
-              <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" FontSize="12" Margin="0,0,5,0" />
-              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-              <Button Style="{StaticResource TabCloseButton}" ToolTip="Close (Ctrl+F4)"
-                      Command="{Binding DataContext.CloseDocumentCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" FontSize="8" />
-              </Button>
-            </StackPanel>
-          </DataTemplate>
-        </TabControl.ItemTemplate>
-        <TabControl.ContentTemplate>
-          <DataTemplate>
-            <ContentControl Content="{Binding View}" Focusable="False" />
-          </DataTemplate>
-        </TabControl.ContentTemplate>
-      </TabControl>
-      </Grid>
-
-      <!-- Muzzle Growl notifications float over the document well -->
-      <ScrollViewer Grid.Row="0" Grid.Column="2" VerticalScrollBarVisibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Margin="0,44,16,0" Panel.ZIndex="10">
-        <StackPanel mz:Growl.GrowlParent="True" VerticalAlignment="Top" />
-      </ScrollViewer>
-
-      <!-- Distraction-free mode: a quiet word count, bottom right -->
-      <TextBlock x:Name="FocusWordCount" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="5" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                 Margin="0,0,28,16" Panel.ZIndex="5" Foreground="{DynamicResource SubtleTextBrush}" Opacity="0.7" IsHitTestVisible="False"
-                 Visibility="{Binding IsDistractionFree, Converter={StaticResource BoolToVisibility}}">
-        <Run Text="{Binding ActiveChapter.Statistics.Words, Mode=OneWay, StringFormat='{}{0:N0} words'}" /><Run Text="   ·   Esc or F11 to leave" />
-      </TextBlock>
-
-      <GridSplitter x:Name="BottomSplitter" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Rows" />
-
-      <!-- Bottom tool windows -->
-      <mz:Card x:Name="BottomPanel" Grid.Row="2" Grid.Column="2" Style="{StaticResource PanelCard}">
-      <TabControl Style="{StaticResource ToolTabControl}" SelectedIndex="{Binding SelectedBottomTab, Mode=TwoWay}">
-        <TabItem Header="{Binding ErrorItems.Count, Mode=OneWay}" HeaderStringFormat="Error List ({0})">
+            <!-- Bottom tool windows -->
+            <mz:DockPane mz:DockArea.Size="230" mz:DockArea.MinSize="80" Padding="8">
+              <mz:DockTabItem x:Name="ErrorListTab" ContentId="errors" CloseBehavior="Hide" Header="{Binding ErrorItems.Count, Mode=OneWay}" HeaderStringFormat="Error List ({0})" AutomationProperties.Name="Error List">
           <DockPanel Background="{DynamicResource SurfaceBrush}">
             <Border DockPanel.Dock="Top" Style="{StaticResource ToolStrip}">
               <StackPanel Orientation="Horizontal">
@@ -677,8 +638,8 @@
               </DataGrid.Columns>
             </DataGrid>
           </DockPanel>
-        </TabItem>
-        <TabItem Header="Output">
+              </mz:DockTabItem>
+              <mz:DockTabItem x:Name="OutputTab" ContentId="output" CloseBehavior="Hide" Header="Output">
           <DockPanel Background="{DynamicResource SurfaceBrush}">
             <Border DockPanel.Dock="Top" Style="{StaticResource ToolStrip}">
               <DockPanel>
@@ -691,8 +652,8 @@
             <TextBox x:Name="OutputBox" Text="{Binding OutputText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12.5"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="OnOutputChanged" Padding="4" />
           </DockPanel>
-        </TabItem>
-        <TabItem Header="Find Results">
+              </mz:DockTabItem>
+              <mz:DockTabItem x:Name="FindResultsTab" ContentId="find" CloseBehavior="Hide" Header="Find Results">
           <DockPanel Background="{DynamicResource SurfaceBrush}">
             <Border DockPanel.Dock="Top" Style="{StaticResource ToolStrip}">
               <TextBlock Text="{Binding ReferencesHeader}" Foreground="{DynamicResource LabelBrush}" />
@@ -706,9 +667,9 @@
               </DataGrid.Columns>
             </DataGrid>
           </DockPanel>
-        </TabItem>
-        <!-- ================= Git Changes ================= -->
-        <TabItem DataContext="{Binding Git}" Header="{Binding Changes.Count, Mode=OneWay}" HeaderStringFormat="Git Changes ({0})">
+              </mz:DockTabItem>
+              <!-- ================= Git Changes ================= -->
+              <mz:DockTabItem x:Name="GitTab" ContentId="git" CloseBehavior="Hide" Header="{Binding Changes.Count, Mode=OneWay}" HeaderStringFormat="Git Changes ({0})" AutomationProperties.Name="Git Changes" DataContext="{Binding Git}">
           <Grid Background="{DynamicResource SurfaceBrush}">
             <!-- Git missing / project not in a repository -->
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding IsNotRepository, Converter={StaticResource BoolToVisibility}}">
@@ -822,9 +783,8 @@
               </DockPanel>
             </Grid>
           </Grid>
-        </TabItem>
-        <!-- ================= Bookmarks ================= -->
-        <TabItem Header="{Binding BookmarkItems.Count, Mode=OneWay}" HeaderStringFormat="Bookmarks ({0})">
+              </mz:DockTabItem>
+              <mz:DockTabItem x:Name="BookmarksTab" ContentId="bookmarks" CloseBehavior="Hide" Header="{Binding BookmarkItems.Count, Mode=OneWay}" HeaderStringFormat="Bookmarks ({0})" AutomationProperties.Name="Bookmarks">
           <DockPanel Background="{DynamicResource SurfaceBrush}">
             <Border DockPanel.Dock="Top" Style="{StaticResource ToolStrip}">
               <TextBlock Text="Ctrl+K, Ctrl+K toggles a bookmark on the current line (or click the gutter). Ctrl+K, Ctrl+N / Ctrl+P move between them. Double-click a row to go there." Foreground="{DynamicResource LabelBrush}" />
@@ -837,9 +797,8 @@
               </DataGrid.Columns>
             </DataGrid>
           </DockPanel>
-        </TabItem>
-        <!-- ================= Task List ================= -->
-        <TabItem Header="{Binding TaskItems.Count, Mode=OneWay}" HeaderStringFormat="Task List ({0})">
+              </mz:DockTabItem>
+              <mz:DockTabItem x:Name="TaskListTab" ContentId="tasks" CloseBehavior="Hide" Header="{Binding TaskItems.Count, Mode=OneWay}" HeaderStringFormat="Task List ({0})" AutomationProperties.Name="Task List">
           <DockPanel Background="{DynamicResource SurfaceBrush}">
             <Border DockPanel.Dock="Top" Style="{StaticResource ToolStrip}">
               <TextBlock Text="TODO, FIXME, XXX and TK (to come) left in the manuscript, e.g. &quot;TODO: check the date&quot;. Double-click a row to go there." Foreground="{DynamicResource LabelBrush}" />
@@ -852,16 +811,13 @@
               </DataGrid.Columns>
             </DataGrid>
           </DockPanel>
-        </TabItem>
-      </TabControl>
-      </mz:Card>
+              </mz:DockTabItem>
+            </mz:DockPane>
+          </mz:DockArea>
 
-      <GridSplitter x:Name="RightSplitter" Grid.Row="0" Grid.RowSpan="3" Grid.Column="3" HorizontalAlignment="Stretch" ResizeDirection="Columns" />
-
-      <!-- Right-hand panel: chapter info or project overview -->
-      <mz:Card x:Name="PropertiesPanel" Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" Style="{StaticResource PanelCard}">
-      <TabControl Style="{StaticResource ToolTabControl}">
-      <TabItem Header="Properties">
+          <!-- Right-hand panel: chapter info or project overview, and the outline -->
+          <mz:DockPane mz:DockArea.Size="280" mz:DockArea.MinSize="150" Padding="8">
+              <mz:DockTabItem x:Name="PropertiesTab" ContentId="properties" CloseBehavior="Hide" Header="Properties">
       <DockPanel>
         <Border DockPanel.Dock="Top" Padding="14,12" Margin="0,0,0,4" CornerRadius="12" Background="{DynamicResource PanelBrush}"
                 Visibility="{Binding HasProject, Converter={StaticResource BoolToVisibility}}">
@@ -885,10 +841,9 @@
           </ContentControl.Style>
         </ContentControl>
       </DockPanel>
-      </TabItem>
-
-      <!-- Document Outline: scenes, bookmarks, tasks, comments and plot-thread passages of the current chapter -->
-      <TabItem x:Name="OutlineTab" Header="Outline">
+              </mz:DockTabItem>
+              <!-- Document Outline: scenes, bookmarks, tasks, comments and plot-thread passages of the current chapter -->
+              <mz:DockTabItem x:Name="OutlineTab" ContentId="outline" CloseBehavior="Hide" Header="Outline">
         <DockPanel Background="{DynamicResource SurfaceBrush}" DataContext="{Binding ActiveChapter}">
           <TextBlock DockPanel.Dock="Top" Margin="10,8,10,4" TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11"
                      Text="Scenes (separated by * * *), bookmarks, TODOs, comments and plot-thread passages. Click to go there." />
@@ -929,9 +884,22 @@
             </ListBox.ItemTemplate>
           </ListBox>
         </DockPanel>
-      </TabItem>
-      </TabControl>
-      </mz:Card>
+              </mz:DockTabItem>
+          </mz:DockPane>
+        </mz:DockArea>
+      </mz:MuzzleDock>
+
+      <!-- Muzzle Growl notifications float over the workspace -->
+      <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,44,16,0" Panel.ZIndex="10">
+        <StackPanel mz:Growl.GrowlParent="True" VerticalAlignment="Top" />
+      </ScrollViewer>
+
+      <!-- Distraction-free mode: a quiet word count, bottom right -->
+      <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,28,16" Panel.ZIndex="5" Foreground="{DynamicResource SubtleTextBrush}" Opacity="0.7" IsHitTestVisible="False"
+                 Visibility="{Binding IsDistractionFree, Converter={StaticResource BoolToVisibility}}">
+        <Run Text="{Binding ActiveChapter.Statistics.Words, Mode=OneWay, StringFormat='{}{0:N0} words'}" /><Run Text="   ·   Esc or F11 to leave" />
+      </TextBlock>
     </Grid>
   </DockPanel>
 </mz:MuzzleWindow>

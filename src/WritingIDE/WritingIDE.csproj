@@ -15,7 +15,7 @@
     <!-- Program.Main runs Velopack's install/update hooks before the WPF app starts. -->
     <StartupObject>WritingIDE.Program</StartupObject>
     <!-- The release script sets the real version: build\release.ps1 -Version 1.2.0 -->
-    <Version>0.1.0</Version>
+    <Version>1.1.0</Version>
     <!--
       Where installed copies look for updates: a GitHub repository URL with public releases, or any HTTPS folder that
       holds the files "vpk pack" produced. Empty: no update checks. Usually passed by the release script.
@@ -37,7 +37,7 @@
 
   <ItemGroup>
     <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
-    <PackageReference Include="Muzzle.Theme" Version="1.2.1" />
+    <PackageReference Include="Muzzle.Theme" Version="1.3.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 

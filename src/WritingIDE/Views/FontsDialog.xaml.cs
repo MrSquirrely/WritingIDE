@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 
-using Microsoft.Win32;
 
 using WritingIDE.Services;
 
@@ -67,7 +66,7 @@ public partial class FontsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnAddFonts(object sender, RoutedEventArgs e) {
-        OpenFileDialog dialog = new() { Title = "Add Fonts to WritingIDE", Filter = FontLibrary.FileFilter, Multiselect = true };
+        Muzzle.Theme.Controls.MuzzleOpenFileDialog dialog = new() { Title = "Add Fonts to WritingIDE", Filter = FontLibrary.FileFilter, Multiselect = true };
         if (dialog.ShowDialog(this) != true) {
             return;
         }

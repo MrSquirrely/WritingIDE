@@ -301,13 +301,11 @@ public sealed class GitViewModel : ObservableObject {
     }
 
     private async Task AddRemoteAsync() {
-        InputDialog dialog = new("Add Remote", "URL of the remote repository (for example https://github.com/you/my-novel.git):", "", null) {
-            Owner = Application.Current.MainWindow
-        };
-        if ((dialog.ShowDialog() != true) || string.IsNullOrWhiteSpace(dialog.Value)) {
+        string? url = Muzzle.Theme.Controls.MessageBox.Prompt(Application.Current.MainWindow, "URL of the remote repository:", "Add Remote", placeholder: "https://github.com/you/my-novel.git");
+        if (string.IsNullOrWhiteSpace(url)) {
             return;
         }
-        Report(await _git!.AddRemoteAsync(dialog.Value.Trim()), $"Added remote 'origin': {dialog.Value.Trim()}. You can push now.");
+        Report(await _git!.AddRemoteAsync(url.Trim()), $"Added remote 'origin': {url.Trim()}. You can push now.");
     }
 
     /// <summary>Shows the result in the panel and the Output window. Returns success.</summary>
