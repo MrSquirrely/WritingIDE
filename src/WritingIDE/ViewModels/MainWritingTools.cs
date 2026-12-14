@@ -4,7 +4,6 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 
-using Microsoft.Win32;
 
 using WritingIDE.Core.Analysis;
 using WritingIDE.Core.Export;
@@ -115,13 +114,13 @@ public sealed partial class MainViewModel {
             Notify("Put the caret where the new chapter should start (not at the very start or end).", NotificationKind.Warning);
             return;
         }
-        InputDialog dialog = new("Split Chapter", "Title of the new chapter (the text after the caret):", NextTitle(document.Chapter.Title), null) { Owner = Application.Current.MainWindow };
-        if ((dialog.ShowDialog() != true) || string.IsNullOrWhiteSpace(dialog.Value)) {
+        string? title = Muzzle.Theme.Controls.MessageBox.Prompt(Application.Current.MainWindow, "Title of the new chapter (the text after the caret):", "Split Chapter", NextTitle(document.Chapter.Title));
+        if (string.IsNullOrWhiteSpace(title)) {
             return;
         }
         document.SyncComments();
         CloseDocument(document);
-        Chapter second = ChapterOperations.Split(Project, document.Chapter, text, offset, dialog.Value.Trim());
+        Chapter second = ChapterOperations.Split(Project, document.Chapter, text, offset, title.Trim());
         Project.MarkDirty();
         Log($"Split '{document.Chapter.Title}': the text from the caret on is now '{second.Title}'.");
         OpenChapter(document.Chapter);
@@ -224,11 +223,11 @@ public sealed partial class MainViewModel {
         if (Project is null) {
             return null;
         }
-        InputDialog dialog = new("New Plot Thread", "What is the thread or promise? (e.g. \"The compass points out to sea\", \"Who killed Tobias?\")", "", null) { Owner = Application.Current.MainWindow };
-        if ((dialog.ShowDialog() != true) || string.IsNullOrWhiteSpace(dialog.Value)) {
+        string? name = Muzzle.Theme.Controls.MessageBox.Prompt(Application.Current.MainWindow, "What is the thread or promise? (e.g. \"The compass points out to sea\", \"Who killed Tobias?\")", "New Plot Thread");
+        if (string.IsNullOrWhiteSpace(name)) {
             return null;
         }
-        PlotThread thread = new(dialog.Value.Trim());
+        PlotThread thread = new(name.Trim());
         Project.PlotThreads.Add(thread);
         Log($"Added plot thread '{thread.Name}'. Mark its setups and payoffs by right-clicking passages in a chapter.");
         foreach (PlotThreadsDocumentViewModel tracker in Documents.OfType<PlotThreadsDocumentViewModel>()) {
@@ -325,7 +324,7 @@ public sealed partial class MainViewModel {
             return null;
         }
         string extensionName = extension?.FileExtension ?? Exporter.Extension(options.Format);
-        SaveFileDialog save = new() {
+        Muzzle.Theme.Controls.MuzzleSaveFileDialog save = new() {
             Title = "Export",
             FileName = (extension is null ? Exporter.DefaultFileName(Project, options.Chapters) : Project.Name) + (options.Format switch { ExportFormat.AiContext => " - AI context", ExportFormat.Lulu => " - Lulu interior", _ => "" }) + extensionName,
             InitialDirectory = Project.DirectoryPath,

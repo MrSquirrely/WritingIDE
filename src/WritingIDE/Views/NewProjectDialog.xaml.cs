@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 
-using Microsoft.Win32;
 
 using WritingIDE.Core.Persistence;
 
@@ -38,7 +37,7 @@ public partial class NewProjectDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnBrowse(object sender, RoutedEventArgs e) {
-        OpenFolderDialog dialog = new() { Title = "Project Location", InitialDirectory = Directory.Exists(LocationBox.Text) ? LocationBox.Text : "" };
+        Muzzle.Theme.Controls.MuzzleFolderDialog dialog = new() { Title = "Project Location", InitialDirectory = Directory.Exists(LocationBox.Text) ? LocationBox.Text : null };
         if (dialog.ShowDialog(this) == true) {
             LocationBox.Text = dialog.FolderName;
         }

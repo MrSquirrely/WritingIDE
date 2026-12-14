@@ -4,7 +4,7 @@
 
   <!--
     Muzzle supplies the control styles, the palette and the accent. The keys below are the shell's own pieces, built
-    from Muzzle's shapes: rounded cards on the canvas, pill tabs, ghost tool buttons. AppTheme switches the palette and
+    from Muzzle's shapes: ghost tool buttons, filter chips, tiles. The panels themselves are Muzzle's dock. AppTheme switches the palette and
     accent through MuzzleThemeManager, which finds this slot.
   -->
   <ResourceDictionary.MergedDictionaries>
@@ -19,25 +19,6 @@
     <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-
-  <!-- A panel of the shell: a soft, rounded card on the canvas. Put a PanelClip border inside to round its content. -->
-  <Style x:Key="PanelCard" TargetType="mz:Card" BasedOn="{StaticResource Muzzle.Card}">
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="14" />
-    <Setter Property="mz:MuzzleAssist.ShadowDepth" Value="Subtle" />
-  </Style>
-
-  <Style x:Key="PanelClip" TargetType="Border">
-    <Setter Property="Margin" Value="1" />
-    <Setter Property="CornerRadius" Value="13" />
-    <Setter Property="mz:ClipHelper.CornerRadius" Value="13" />
-  </Style>
-
-  <!-- Title row of a panel (Solution Explorer, ...) -->
-  <Style x:Key="ToolWindowHeader" TargetType="Border">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Padding" Value="14,12,12,4" />
   </Style>
 
   <Style x:Key="ToolWindowTitle" TargetType="TextBlock" BasedOn="{StaticResource Muzzle.Text.Overline}">
@@ -80,154 +61,21 @@
     <Setter Property="mz:MuzzleAssist.PressedBackground" Value="{DynamicResource PressedBrush}" />
   </Style>
 
-  <!-- Small "x" button on document tabs -->
-  <Style x:Key="TabCloseButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
-    <Setter Property="MinWidth" Value="0" />
-    <Setter Property="MinHeight" Value="0" />
-    <Setter Property="Margin" Value="8,0,0,0" />
-    <Setter Property="mz:MuzzleAssist.CornerRadius" Value="999" />
-    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
-  </Style>
-
-  <!-- Document tabs: pills on the canvas; the open document's pill takes the accent -->
-  <Style x:Key="DocumentTabItem" TargetType="TabItem">
-    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource Muzzle.FocusVisual}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TabItem">
-          <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,5,6,5" Margin="0,0,4,4" mz:MuzzleAssist.Jelly="Press">
-            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-              <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-            </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
-              <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Muzzle.Shadow.Subtle}" />
-              <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <!-- Keyed styles still sit on top of the Windows default style, which forces black text; always set Foreground. -->
-  <Style x:Key="DocumentTabControl" TargetType="TabControl">
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="ItemContainerStyle" Value="{StaticResource DocumentTabItem}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TabControl">
-          <DockPanel>
-            <WrapPanel x:Name="TabStrip" DockPanel.Dock="Top" IsItemsHost="True" Margin="2,0,0,2" />
-            <mz:Card x:Name="ContentCard" Style="{StaticResource PanelCard}">
-              <Border x:Name="ContentClip" Style="{StaticResource PanelClip}" Background="{DynamicResource SurfaceBrush}">
-                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
-              </Border>
-            </mz:Card>
-          </DockPanel>
-          <ControlTemplate.Triggers>
-            <!-- Distraction-free mode hides the tabs and lets the page fill the screen -->
-            <Trigger Property="Tag" Value="Focus">
-              <Setter TargetName="TabStrip" Property="Visibility" Value="Collapsed" />
-              <Setter TargetName="ContentCard" Property="mz:MuzzleAssist.CornerRadius" Value="0" />
-              <Setter TargetName="ContentCard" Property="mz:MuzzleAssist.ShadowDepth" Value="None" />
-              <Setter TargetName="ContentCard" Property="BorderThickness" Value="0" />
-              <Setter TargetName="ContentClip" Property="Margin" Value="0" />
-              <Setter TargetName="ContentClip" Property="CornerRadius" Value="0" />
-              <Setter TargetName="ContentClip" Property="mz:ClipHelper.CornerRadius" Value="0" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <!--
-    Windows' own TabItem and TreeViewItem styles set a black Foreground, and Muzzle's styles leave it alone, so the
-    text inside a tab page or a tree row would stay black in the dark theme. Set it for every tab and tree.
-    TODO(MuzzleUI#88): remove these two styles, and the Foreground setters on ToolTabItem and the Solution Explorer
-    TreeViewItem style, once Muzzle sets the foreground itself.
-  -->
-  <Style TargetType="TabItem" BasedOn="{StaticResource Muzzle.TabItem}">
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-  </Style>
-
-  <Style TargetType="TreeViewItem" BasedOn="{StaticResource Muzzle.TreeViewItem}">
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-  </Style>
-
-  <!-- Tool window tabs: Muzzle's segmented strip with the sliding pill, a little tighter -->
-  <Style x:Key="ToolTabItem" TargetType="TabItem" BasedOn="{StaticResource Muzzle.TabItem}">
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="Padding" Value="12,5" />
-  </Style>
-
-  <Style x:Key="ToolTabControl" TargetType="TabControl" BasedOn="{StaticResource Muzzle.TabControl}">
-    <Setter Property="ItemContainerStyle" Value="{StaticResource ToolTabItem}" />
-    <Setter Property="Padding" Value="0,8,0,0" />
-    <Setter Property="Margin" Value="8" />
-  </Style>
-
   <!-- The splitters are the gaps between the cards -->
   <Style TargetType="GridSplitter" BasedOn="{StaticResource Muzzle.GridSplitter}">
     <Setter Property="Background" Value="Transparent" />
   </Style>
 
-  <!-- Error list / results grid: Muzzle's rounded rows at a list's height -->
-  <Style x:Key="IdeDataGrid" TargetType="DataGrid" BasedOn="{StaticResource Muzzle.DataGrid}">
-    <Style.Resources>
-      <!-- An implicit style here, because the headers take Muzzle's application-wide implicit style over ColumnHeaderStyle. -->
-      <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Muzzle.DataGridColumnHeader}">
-        <Setter Property="Padding" Value="8,5" />
-      </Style>
-    </Style.Resources>
+  <!-- Error list / results grid: Muzzle's compact grid (28 px rows), read-only, one row at a time -->
+  <Style x:Key="IdeDataGrid" TargetType="DataGrid" BasedOn="{StaticResource Muzzle.DataGrid.Compact}">
     <Setter Property="AutoGenerateColumns" Value="False" />
     <Setter Property="IsReadOnly" Value="True" />
     <Setter Property="HeadersVisibility" Value="Column" />
     <Setter Property="GridLinesVisibility" Value="None" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="FontSize" Value="13" />
     <Setter Property="SelectionMode" Value="Single" />
     <Setter Property="CanUserResizeRows" Value="False" />
     <Setter Property="RowHeaderWidth" Value="0" />
-    <!-- Muzzle's MinRowHeight (40) suits a table; these are lists. TODO(MuzzleUI#87): Density="Compact" instead. -->
-    <Setter Property="MinRowHeight" Value="30" />
-    <Setter Property="RowStyle">
-      <Setter.Value>
-        <Style TargetType="DataGridRow" BasedOn="{StaticResource Muzzle.DataGridRow}">
-          <Setter Property="Background" Value="Transparent" />
-          <Setter Property="Margin" Value="0,1" />
-          <Setter Property="MinHeight" Value="30" />
-        </Style>
-      </Setter.Value>
-    </Setter>
-    <Setter Property="CellStyle">
-      <Setter.Value>
-        <Style TargetType="DataGridCell" BasedOn="{StaticResource Muzzle.DataGridCell}">
-          <Setter Property="Template">
-            <Setter.Value>
-              <ControlTemplate TargetType="DataGridCell">
-                <Border Background="Transparent" Padding="8,0">
-                  <ContentPresenter VerticalAlignment="Center" />
-                </Border>
-              </ControlTemplate>
-            </Setter.Value>
-          </Setter>
-        </Style>
-      </Setter.Value>
-    </Setter>
   </Style>
 
   <Style x:Key="FormLabel" TargetType="TextBlock">

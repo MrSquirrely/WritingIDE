@@ -16,6 +16,9 @@ public partial class App : Application {
         // Last chance on a fatal crash from any thread: save unsaved work for recovery.
         AppDomain.CurrentDomain.UnhandledException += (_, _) => TryWriteRecoverySnapshot();
 
+        // Muzzle keeps the dock layout and the file dialogs' last folders here, beside settings.json.
+        Muzzle.Theme.WindowStateSaver.StorageFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WritingIDE");
+
         MainViewModel viewModel = new();
         _viewModel = viewModel;
         // Apply the saved theme before the first window is created, so nothing flashes in the wrong colours.

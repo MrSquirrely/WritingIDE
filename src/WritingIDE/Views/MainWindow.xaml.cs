@@ -4,6 +4,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
+
+using Muzzle.Theme;
+using Muzzle.Theme.Controls;
 
 using WritingIDE.Core.Model;
 using WritingIDE.Services;
@@ -11,46 +15,157 @@ using WritingIDE.ViewModels;
 
 namespace WritingIDE.Views;
 
-public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
+public partial class MainWindow : MuzzleWindow {
     private readonly MainViewModel _viewModel;
 
     public MainWindow(MainViewModel viewModel) {
-        InitializeComponent();
+        // Before the XAML loads: the dock raises its events while it is being built.
         _viewModel = viewModel;
+        InitializeComponent();
         DataContext = viewModel;
         viewModel.PropertyChanged += (_, e) => {
-            if (e.PropertyName == nameof(MainViewModel.IsDistractionFree)) {
-                ApplyDistractionFree(viewModel.IsDistractionFree);
+            switch (e.PropertyName) {
+                case nameof(MainViewModel.IsDistractionFree):
+                    ApplyDistractionFree(viewModel.IsDistractionFree);
+                    break;
+                case nameof(MainViewModel.ActiveDocument):
+                    if (viewModel.IsDistractionFree && (viewModel.ActiveChapter is null)) {
+                        viewModel.IsDistractionFree = false;
+                    }
+                    ActivateDocument(viewModel.ActiveDocument);
+                    break;
+                case nameof(MainViewModel.SecondaryView):
+                case nameof(MainViewModel.SecondaryTitle):
+                    UpdateSplitPane();
+                    break;
+                case nameof(MainViewModel.SelectedBottomTab):
+                    RevealTool(BottomTool(viewModel.SelectedBottomTab), focus: false);
+                    break;
             }
-            else if ((e.PropertyName == nameof(MainViewModel.ActiveDocument)) && viewModel.IsDistractionFree && (viewModel.ActiveChapter is null)) {
-                viewModel.IsDistractionFree = false;
-            }
-            else if (e.PropertyName == nameof(MainViewModel.SecondaryView)) {
-                UpdateSplitPane();
-            }
+        };
+        DependencyPropertyDescriptor.FromProperty(MuzzleDock.MaximizedTabProperty, typeof(MuzzleDock)).AddValueChanged(Workspace, OnMaximizedTabChanged);
+    }
+
+    // ------------------------------------------------------------------
+    // The dock: documents, tool windows and the second pane
+    // ------------------------------------------------------------------
+
+    private DockTabItem BottomTool(int index) {
+        return index switch {
+            MainViewModel.OutputTab => OutputTab,
+            MainViewModel.FindResultsTab => FindResultsTab,
+            MainViewModel.GitTab => GitTab,
+            MainViewModel.BookmarksTab => BookmarksTab,
+            MainViewModel.TaskListTab => TaskListTab,
+            _ => ErrorListTab
         };
     }
 
-    /// <summary>Shows or hides the second editor pane (half the width of the editor area by default).</summary>
+    /// <summary>Brings a tool window forward. Without <paramref name="focus"/> an open one is only selected, so the keyboard stays in the editor.</summary>
+    private void RevealTool(DockTabItem tab, bool focus) {
+        if (focus || tab.IsHidden) {
+            Workspace.Show(tab);
+            return;
+        }
+        if (ItemsControl.ItemsControlFromItemContainer(tab) is DockPane pane) {
+            pane.SelectedItem = tab;
+            if (pane.IsAutoHidden) {
+                Workspace.OpenAutoHidden(pane);
+            }
+        }
+    }
+
+    /// <summary>The saved layout may have the second pane open; it only shows while the view model has a view for it.</summary>
+    private void OnWorkspaceLoaded(object sender, RoutedEventArgs e) {
+        UpdateSplitPane();
+        ActivateDocument(_viewModel.ActiveDocument);
+    }
+
+    /// <summary>The view model opened or chose a document: select its tab, wherever the user has docked it.</summary>
+    private void ActivateDocument(DocumentViewModel? document) {
+        if ((document is null) || ReferenceEquals(Workspace.ActiveDocument?.DataContext, document)) {
+            return;
+        }
+        if (Workspace.FindTab(document) is DockTabItem tab) {
+            Workspace.Activate(tab);
+            return;
+        }
+        // The dock makes the tab for a new document when it is next laid out.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => {
+            if ((_viewModel.ActiveDocument == document) && (Workspace.FindTab(document) is DockTabItem late)) {
+                Workspace.Activate(late);
+            }
+        });
+    }
+
+    /// <summary>The user chose a document tab: tell the view model.</summary>
+    private void OnDockActiveDocumentChanged(object? sender, EventArgs e) {
+        if ((Workspace.ActiveDocument?.DataContext is DocumentViewModel document) && (document != _viewModel.ActiveDocument) && _viewModel.Documents.Contains(document)) {
+            _viewModel.ActiveDocument = document;
+        }
+    }
+
+    /// <summary>Closing a document goes through the view model, which saves its text first and then takes it off the list.</summary>
+    private void OnDockTabClosing(object? sender, DockTabClosingEventArgs e) {
+        if (e.Item is DocumentViewModel document) {
+            e.Cancel = true;
+            Dispatcher.BeginInvoke(() => _viewModel.CloseDocument(document));
+        }
+    }
+
+    private void OnDockTabHidden(object? sender, DockTabEventArgs e) {
+        if (ReferenceEquals(e.Tab, SecondPaneTab) && (_viewModel.SecondaryView is not null)) {
+            _viewModel.CloseSplitPane();
+        }
+    }
+
+    /// <summary>Shows or hides the second editor pane, a tab of its own beside the documents.</summary>
     private void UpdateSplitPane() {
-        bool open = (_viewModel.SecondaryView is not null) && !_viewModel.IsDistractionFree;
-        SplitPane.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SplitSplitterColumn.Width = open ? new GridLength(8) : new GridLength(0);
-        SplitPaneColumn.Width = open ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        SplitPaneColumn.MinWidth = open ? 200 : 0;
+        FrameworkElement? view = _viewModel.SecondaryView;
+        if (view is null) {
+            SecondPaneTab.Content = null;
+            if (!SecondPaneTab.IsHidden) {
+                Workspace.Hide(SecondPaneTab);
+            }
+            return;
+        }
+        SecondPaneTab.Header = _viewModel.SecondaryTitle;
+        if (!ReferenceEquals(SecondPaneTab.Content, view)) {
+            SecondPaneTab.Content = view;
+        }
+        if (SecondPaneTab.IsHidden) {
+            Workspace.Show(SecondPaneTab);
+        }
+    }
+
+    private void OnShowExplorer(object sender, RoutedEventArgs e) {
+        RevealTool(ExplorerTab, focus: true);
+    }
+
+    private void OnShowProperties(object sender, RoutedEventArgs e) {
+        RevealTool(PropertiesTab, focus: true);
+    }
+
+    private void OnShowGit(object sender, RoutedEventArgs e) {
+        RevealTool(GitTab, focus: true);
+    }
+
+    private void OnResetLayout(object sender, RoutedEventArgs e) {
+        Workspace.ResetLayout();
+        UpdateSplitPane();
     }
 
     private void OnShowBookmarks(object sender, RoutedEventArgs e) {
         _viewModel.RefreshBookmarks();
-        _viewModel.SelectedBottomTab = MainViewModel.BookmarksTab;
+        RevealTool(BookmarksTab, focus: true);
     }
 
     private void OnShowTaskList(object sender, RoutedEventArgs e) {
-        _viewModel.SelectedBottomTab = MainViewModel.TaskListTab;
+        RevealTool(TaskListTab, focus: true);
     }
 
     private void OnShowOutline(object sender, RoutedEventArgs e) {
-        OutlineTab.IsSelected = true;
+        RevealTool(OutlineTab, focus: true);
         _viewModel.ActiveChapter?.RefreshOutline();
     }
 
@@ -99,55 +214,78 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
         ExtensionsMenu.Items.Add(new MenuItem { Header = "_Manage Extensions and API...", Command = _viewModel.ExtensionsCommand });
     }
 
-    private readonly List<(DefinitionBase Definition, GridLength Size)> _savedSizes = [];
-
     private Thickness _savedMargin;
 
-    /// <summary>Distraction-free writing: full screen, everything but the chapter hidden. Undone exactly on exit.</summary>
+    private DockPane? _focusPane;
+
+    /// <summary>Distraction-free writing: full screen, the chapter's pane filling the dock without its tabs. Undone exactly on exit.</summary>
     private void ApplyDistractionFree(bool enabled) {
-        UIElement[] chrome = [ToolBarHost, StatusBarHost, SolutionPanel, LeftSplitter, BottomSplitter, BottomPanel, RightSplitter, PropertiesPanel];
-        foreach (UIElement element in chrome) {
-            element.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
-        }
+        ToolBarHost.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        StatusBarHost.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         if (enabled) {
-            _savedSizes.Clear();
-            foreach (ColumnDefinition column in MainGrid.ColumnDefinitions) {
-                _savedSizes.Add((column, column.Width));
-            }
-            foreach (RowDefinition row in MainGrid.RowDefinitions) {
-                _savedSizes.Add((row, row.Height));
-            }
-            foreach (ColumnDefinition column in MainGrid.ColumnDefinitions.Where(column => MainGrid.ColumnDefinitions.IndexOf(column) != 2)) {
-                column.MinWidth = 0;
-                column.Width = new GridLength(0);
-            }
-            foreach (RowDefinition row in MainGrid.RowDefinitions.Skip(1)) {
-                row.MinHeight = 0;
-                row.Height = new GridLength(0);
-            }
-            _savedMargin = MainGrid.Margin;
-            MainGrid.Margin = default;
-            DocumentWell.Tag = "Focus";
-            UpdateSplitPane();
+            _savedMargin = WorkspaceHost.Margin;
+            WorkspaceHost.Margin = default;
+            MaximizeActiveDocument();
             // MuzzleWindow's full screen hides the title bar and restores the previous bounds and state when turned off.
             SetChromeSafely(() => IsFullScreen = true);
         }
         else {
-            foreach ((DefinitionBase definition, GridLength size) in _savedSizes) {
-                if (definition is ColumnDefinition column) {
-                    column.Width = size;
-                    column.MinWidth = size.IsStar ? 300 : (size.Value > 10 ? 150 : 0);
-                }
-                else if (definition is RowDefinition row) {
-                    row.Height = size;
-                    row.MinHeight = size.IsStar ? 200 : (size.Value > 10 ? 80 : 0);
-                }
-            }
-            MainGrid.Margin = _savedMargin;
-            DocumentWell.Tag = null;
-            UpdateSplitPane();
+            WorkspaceHost.Margin = _savedMargin;
+            SetFocusPane(null);
+            Workspace.MaximizedTab = null;
             SetChromeSafely(() => IsFullScreen = false);
         }
+    }
+
+    private void MaximizeActiveDocument() {
+        if ((_viewModel.ActiveDocument is DocumentViewModel document) && (Workspace.FindTab(document) is DockTabItem tab)) {
+            Workspace.MaximizedTab = tab;
+            SetFocusPane(ItemsControl.ItemsControlFromItemContainer(tab) as DockPane);
+        }
+    }
+
+    /// <summary>The pane that fills the screen in distraction-free mode loses its tab strip, border and rounding; the last one gets them back.</summary>
+    private void SetFocusPane(DockPane? pane) {
+        if (ReferenceEquals(_focusPane, pane)) {
+            return;
+        }
+        if (_focusPane is DockPane old) {
+            SetHeaderStripVisibility(old, Visibility.Visible);
+            old.ClearValue(BorderThicknessProperty);
+            old.ClearValue(MuzzleAssist.CornerRadiusProperty);
+        }
+        _focusPane = pane;
+        if (pane is not null) {
+            SetHeaderStripVisibility(pane, Visibility.Collapsed);
+            pane.BorderThickness = default;
+            MuzzleAssist.SetCornerRadius(pane, default);
+        }
+    }
+
+    private static void SetHeaderStripVisibility(DockPane pane, Visibility visibility) {
+        pane.ApplyTemplate();
+        if (pane.Template?.FindName("PART_HeaderStrip", pane) is UIElement strip) {
+            strip.Visibility = visibility;
+        }
+    }
+
+    /// <summary>
+    /// The dock restores a maximised pane on Esc and on any change to its layout. In distraction-free mode Esc leaves
+    /// the mode; anything else (a document opened, a panel shown) fills the screen again.
+    /// </summary>
+    private void OnMaximizedTabChanged(object? sender, EventArgs e) {
+        if ((Workspace.MaximizedTab is not null) || !_viewModel.IsDistractionFree) {
+            return;
+        }
+        if (Keyboard.IsKeyDown(Key.Escape)) {
+            _viewModel.IsDistractionFree = false;
+            return;
+        }
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => {
+            if (_viewModel.IsDistractionFree && (Workspace.MaximizedTab is null)) {
+                MaximizeActiveDocument();
+            }
+        });
     }
 
     /// <summary>Window chrome changes are cosmetic: a failure must not stop the editor switching modes.</summary>
@@ -402,8 +540,8 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
         }
     }
 
-    private void OnGitStatusClicked(object sender, MouseButtonEventArgs e) {
-        _viewModel.SelectedBottomTab = MainViewModel.GitTab;
+    private void OnGitStatusClicked(object sender, RoutedEventArgs e) {
+        RevealTool(GitTab, focus: true);
     }
 
     /// <summary>Coming back from another app (a terminal, GitHub Desktop) may have changed the repository.</summary>
@@ -412,7 +550,7 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
         _viewModel.Git.RequestRefresh();
     }
 
-    private void OnTodayClicked(object sender, MouseButtonEventArgs e) {
+    private void OnTodayClicked(object sender, RoutedEventArgs e) {
         _viewModel.OpenWritingProgressCommand.Execute(null);
     }
 
@@ -427,15 +565,15 @@ public partial class MainWindow : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnShowErrorList(object sender, RoutedEventArgs e) {
-        _viewModel.SelectedBottomTab = MainViewModel.ErrorListTab;
+        RevealTool(ErrorListTab, focus: true);
     }
 
     private void OnShowOutput(object sender, RoutedEventArgs e) {
-        _viewModel.SelectedBottomTab = MainViewModel.OutputTab;
+        RevealTool(OutputTab, focus: true);
     }
 
     private void OnShowFindResults(object sender, RoutedEventArgs e) {
-        _viewModel.SelectedBottomTab = MainViewModel.FindResultsTab;
+        RevealTool(FindResultsTab, focus: true);
     }
 
     private void OnMentionClicked(object sender, RoutedEventArgs e) {

@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
-using Microsoft.Win32;
 
 using WritingIDE.Infrastructure;
 using WritingIDE.Plugins;
@@ -117,7 +116,7 @@ public partial class PluginsDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private async void OnBrowse(object sender, RoutedEventArgs e) {
-        OpenFileDialog dialog = new() { Title = "Locate harper-ls", Filter = "harper-ls|harper-ls.exe|Programs (*.exe)|*.exe" };
+        Muzzle.Theme.Controls.MuzzleOpenFileDialog dialog = new() { Title = "Locate harper-ls", Filter = "harper-ls|harper-ls.exe|Programs (*.exe)|*.exe" };
         if (dialog.ShowDialog(this) == true) {
             PathBox.Text = dialog.FileName;
             _harper.Settings.ExecutablePath = dialog.FileName;

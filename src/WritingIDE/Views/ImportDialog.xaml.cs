@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-using Microsoft.Win32;
 
 using WritingIDE.Core.Ai;
 using WritingIDE.Core.Analysis;
@@ -154,7 +153,7 @@ public partial class ImportDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnAddSources(object sender, RoutedEventArgs e) {
-        OpenFileDialog dialog = new() {
+        Muzzle.Theme.Controls.MuzzleOpenFileDialog dialog = new() {
             Title = "Add Manuscripts and Bibles",
             Filter = ImportSourceReader.FileFilter,
             Multiselect = true,
@@ -259,7 +258,7 @@ public partial class ImportDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnSavePrompt(object sender, RoutedEventArgs e) {
-        SaveFileDialog dialog = new() {
+        Muzzle.Theme.Controls.MuzzleSaveFileDialog dialog = new() {
             Title = "Save Prompt",
             FileName = "WritingIDE import prompt.txt",
             InitialDirectory = _project.DirectoryPath,
@@ -288,7 +287,7 @@ public partial class ImportDialog : Muzzle.Theme.Controls.MuzzleWindow {
     }
 
     private void OnOpenFile(object sender, RoutedEventArgs e) {
-        OpenFileDialog dialog = new() {
+        Muzzle.Theme.Controls.MuzzleOpenFileDialog dialog = new() {
             Title = "Import File",
             Filter = "Text and Markdown (*.txt;*.md;*.markdown)|*.txt;*.md;*.markdown|All files (*.*)|*.*"
         };

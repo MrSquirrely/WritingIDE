@@ -52,6 +52,11 @@ public abstract class DocumentViewModel(MainViewModel shell) : ObservableObject 
 
     public virtual void OnClosed() {
     }
+
+    /// <summary>The dock names a floating window, an overflow menu entry and the tab for assistive tools after this.</summary>
+    public override string ToString() {
+        return Title;
+    }
 }
 
 /// <summary>How often a story element is mentioned in a chapter.</summary>
@@ -319,11 +324,10 @@ public sealed partial class ChapterDocumentViewModel : DocumentViewModel {
             return null;
         }
         if (label is null) {
-            InputDialog dialog = new("Take Snapshot", $"Name this version of '{Chapter.Title}' (optional):", "", null) { Owner = Application.Current.MainWindow };
-            if (dialog.ShowDialog() != true) {
+            label = Muzzle.Theme.Controls.MessageBox.Prompt(Application.Current.MainWindow, $"Name this version of '{Chapter.Title}' (optional):", "Take Snapshot");
+            if (label is null) {
                 return null;
             }
-            label = dialog.Value;
         }
         try {
             ChapterSnapshot? snapshot = SnapshotStore.Take(directory, Chapter, Document.Text, label);

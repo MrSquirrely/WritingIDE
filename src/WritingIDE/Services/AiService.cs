@@ -181,11 +181,11 @@ public sealed class AiService : ObservableObject {
     public async Task RewriteAsync(ChapterDocumentViewModel document, int start, int length, RewriteKind kind) {
         string instruction = "";
         if (kind == RewriteKind.Custom) {
-            InputDialog prompt = new("Rewrite with AI", "How should the passage change? (e.g. \"from Wren's point of view\", \"more menace\", \"in present tense\")", "", null) { Owner = Application.Current.MainWindow };
-            if ((prompt.ShowDialog() != true) || string.IsNullOrWhiteSpace(prompt.Value)) {
+            string? answer = HcMessageBox.Prompt(Application.Current.MainWindow, "How should the passage change? (e.g. \"from Wren's point of view\", \"more menace\", \"in present tense\")", "Rewrite with AI");
+            if (string.IsNullOrWhiteSpace(answer)) {
                 return;
             }
-            instruction = prompt.Value;
+            instruction = answer;
         }
         string text = document.Document.Text;
         if (start + length > text.Length) {
