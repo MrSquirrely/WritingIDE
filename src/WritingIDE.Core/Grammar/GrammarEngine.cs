@@ -1,5 +1,6 @@
 using WritingIDE.Core.Analysis;
 using WritingIDE.Core.Grammar.Rules;
+using WritingIDE.Core.Model;
 
 namespace WritingIDE.Core.Grammar;
 
@@ -59,6 +60,7 @@ public sealed class GrammarEngine(ISpellingProvider? spelling = null) {
     }
 
     public IReadOnlyList<GrammarDiagnostic> Check(string text, GrammarOptions? options = null, CancellationToken cancellationToken = default) {
+        text = SceneMarker.Mask(text);
         AnalysisContext context = new(text, options ?? GrammarOptions.Default, Spelling, cancellationToken);
         return RunRules(context);
     }
@@ -78,6 +80,8 @@ public sealed class GrammarEngine(ISpellingProvider? spelling = null) {
 
     /// <summary>Full analysis: diagnostics, story element mentions and statistics, sharing one tokenization.</summary>
     public AnalysisResult Analyze(string text, GrammarOptions options, CancellationToken cancellationToken = default) {
+        // Novel Forge scene markers are not prose: no rule sees them, and offsets are unchanged.
+        text = SceneMarker.Mask(text);
         AnalysisContext context = new(text, options, Spelling, cancellationToken);
         IReadOnlyList<GrammarDiagnostic> diagnostics = RunRules(context);
         IReadOnlyList<EntityMention> mentions = options.Entities.FindMentions(text);

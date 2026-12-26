@@ -20,14 +20,26 @@ public sealed class Beat : ObservableObject {
     /// <summary>The chapter the beat happens in; null until placed.</summary>
     public Guid? ChapterId { get; set => SetProperty(ref field, value); }
 
-    /// <summary>The writer's own notes on how the story hits this beat.</summary>
+    /// <summary>The writer's own notes on how the story hits this beat. The beat's Summary in a Novel Forge arc table.</summary>
     public string Notes { get; set => SetProperty(ref field, value); } = "";
+
+    /// <summary>
+    /// The chapter the beat is aimed at, as a chapter ID ("ch-12"), for a chapter that may not exist yet. Once the beat
+    /// is placed, <see cref="ChapterId"/> says where it is.
+    /// </summary>
+    public string TargetChapter { get; set => SetProperty(ref field, value); } = "";
+
+    /// <summary>Where the beat stands ("planned", "drafted", "done"). Syncing a chapter updates it.</summary>
+    public string Status { get; set => SetProperty(ref field, value); } = "";
 }
 
 /// <summary>The project's beat sheet: a structure's beats, each placed in a chapter.</summary>
 public sealed class BeatSheet(string template) {
     /// <summary>The template the sheet was started from, such as "Three-Act Structure".</summary>
     public string Template { get; } = template;
+
+    /// <summary>The Novel Forge ID of the sheet as the story's main arc, such as <c>ARC-three-act-structure</c>. Given by the project.</summary>
+    public string ForgeId { get; set; } = "";
 
     public ObservableCollection<Beat> Beats { get; } = [];
 }

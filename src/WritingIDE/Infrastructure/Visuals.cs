@@ -34,7 +34,10 @@ public static class Visuals {
         [EntityKind.Item] = "ItemBrush",
         [EntityKind.Faction] = "FactionBrush",
         [EntityKind.Event] = "EventBrush",
-        [EntityKind.Lore] = "LoreBrush"
+        [EntityKind.Lore] = "LoreBrush",
+        [EntityKind.Rule] = "RuleBrush",
+        [EntityKind.Culture] = "CultureBrush",
+        [EntityKind.Term] = "TermBrush"
     };
 
     public static SolidColorBrush BookBrush { get; } = CreateThemeBrush("#8E5BB5");

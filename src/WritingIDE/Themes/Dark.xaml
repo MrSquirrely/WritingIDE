@@ -11,6 +11,9 @@
   <SolidColorBrush x:Key="FactionBrush" Color="#C4B5FD" />
   <SolidColorBrush x:Key="EventBrush" Color="#F6A2B3" />
   <SolidColorBrush x:Key="LoreBrush" Color="#F7C2A6" />
+  <SolidColorBrush x:Key="RuleBrush" Color="#F0ABDD" />
+  <SolidColorBrush x:Key="CultureBrush" Color="#9FDDE3" />
+  <SolidColorBrush x:Key="TermBrush" Color="#CFDD9A" />
   <SolidColorBrush x:Key="BookBrush" Color="#C4B5FD" />
   <SolidColorBrush x:Key="FolderBrush" Color="#F7C2A6" />
 

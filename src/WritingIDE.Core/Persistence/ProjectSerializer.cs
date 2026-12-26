@@ -7,8 +7,11 @@ using WritingIDE.Core.Model;
 namespace WritingIDE.Core.Persistence;
 
 /// <summary>Reads and writes .novproj files. Story elements live in the project file, chapter text in Manuscript/*.txt.</summary>
-public static class ProjectSerializer {
+public static partial class ProjectSerializer {
     public const string Extension = ".novproj";
+
+    /// <summary>The format this version writes. 3 added the Novel Forge data: IDs, dynamic state, outlines, recap, style guide, audits.</summary>
+    public const int CurrentFormatVersion = 3;
     public const string ManuscriptFolder = "Manuscript";
 
     private static readonly JsonSerializerOptions JsonOptions = new() {
@@ -41,13 +44,19 @@ public static class ProjectSerializer {
             Kind = dto.Kind,
             Notes = dto.Notes,
             DailyWordGoal = dto.DailyWordGoal ?? 500,
-            Deadline = dto.Deadline
+            Deadline = dto.Deadline,
+            IsLoading = true,
+            LoadedFormatVersion = dto.FormatVersion
         };
+        if (dto.FormatVersion > CurrentFormatVersion) {
+            project.LoadWarnings.Add($"This project was saved by a newer version of WritingIDE (format {dto.FormatVersion}; this version reads up to {CurrentFormatVersion}). Saving it here may lose what the newer version added: update WritingIDE first.");
+        }
+        ReadForge(dto, project);
         project.WritingLog.AddRange((dto.WritingLog ?? []).OrderBy(static day => day.Date).Select(static day => new WritingDay(day.Date, day.Written, day.Total)));
         if (dto.BeatSheet is BeatSheetDto sheetDto) {
-            BeatSheet sheet = new(sheetDto.Template);
+            BeatSheet sheet = new(sheetDto.Template) { ForgeId = sheetDto.ForgeId ?? "" };
             foreach (BeatDto beat in sheetDto.Beats) {
-                sheet.Beats.Add(new Beat { Name = beat.Name, Description = beat.Description, ExpectedPercent = Math.Clamp(beat.Percent, 0, 100), ChapterId = beat.Chapter, Notes = beat.Notes });
+                sheet.Beats.Add(ToBeat(beat));
             }
             project.BeatSheet = sheet;
         }
@@ -70,6 +79,10 @@ public static class ProjectSerializer {
                 PointOfView = chapterDto.PointOfView ?? "",
                 TrackRevisions = chapterDto.TrackRevisions,
                 StoryDate = chapterDto.StoryDate ?? "",
+                ForgeId = chapterDto.ForgeId ?? "",
+                IsSynced = chapterDto.Synced,
+                Outline = ToOutline(chapterDto.Outline),
+                Audit = ToAudit(chapterDto.Audit),
                 Text = getText(chapterDto)
             };
             foreach (CommentDto commentDto in chapterDto.Comments ?? []) {
@@ -92,6 +105,7 @@ public static class ProjectSerializer {
         foreach (EntityDto entityDto in dto.Entities) {
             StoryEntity entity = new(entityDto.Kind, entityDto.Name) {
                 Id = entityDto.Id,
+                ForgeId = entityDto.ForgeId ?? "",
                 Aliases = entityDto.Aliases,
                 Summary = entityDto.Summary,
                 Notes = entityDto.Notes,
@@ -103,6 +117,9 @@ public static class ProjectSerializer {
             }
             foreach (RelationshipDto relationship in entityDto.Relationships ?? []) {
                 entity.Relationships.Add(new EntityRelationship(relationship.Target, relationship.Label));
+            }
+            foreach (StateDto state in entityDto.State ?? []) {
+                entity.State.Add(new StateValue(state.Field, state.Value, state.AsOf));
             }
             project.Entities.Add(entity);
         }
@@ -116,7 +133,20 @@ public static class ProjectSerializer {
             project.ExtensionData[extension] = new Dictionary<string, string>(values);
         }
         foreach (PlotThreadDto thread in dto.PlotThreads ?? []) {
-            project.PlotThreads.Add(new PlotThread(thread.Name) { Id = thread.Id, Description = thread.Description, Status = thread.Status });
+            project.PlotThreads.Add(new PlotThread(thread.Name) {
+                Id = thread.Id,
+                ForgeId = thread.ForgeId ?? "",
+                Description = thread.Description,
+                Status = thread.Status,
+                Planted = thread.Planted ?? "",
+                PlannedPayoff = thread.PlannedPayoff ?? "",
+                PaidOffIn = thread.PaidOffIn ?? ""
+            });
+        }
+        project.IsLoading = false;
+        if (project.Chapters.Any(static chapter => chapter.ForgeId.Length == 0)) {
+            // A project from before chapter IDs existed (or a chapter added by hand): number the chapters now.
+            project.RenumberChapters();
         }
         return project;
     }
@@ -125,6 +155,11 @@ public static class ProjectSerializer {
             throw new InvalidOperationException("The project has no file path.");
         }
         string directory = project.DirectoryPath;
+        // The file on disk is about to be replaced by a newer format: keep it, and the manuscript, as they were. If that
+        // fails this throws, and nothing has been written yet.
+        if (ProjectMigration.BackUpBeforeUpgrade(project.FilePath) is string backup) {
+            project.MigrationBackupPath = backup;
+        }
         Directory.CreateDirectory(Path.Combine(directory, ManuscriptFolder));
 
         HashSet<string> usedFiles = new(StringComparer.OrdinalIgnoreCase);
@@ -161,7 +196,8 @@ public static class ProjectSerializer {
 
     /// <summary>The project file contents. With <paramref name="getText"/>, chapter text is embedded (recovery snapshots).</summary>
     internal static ProjectFileDto ToDto(NovelProject project, Func<Chapter, string>? getText) {
-        return new ProjectFileDto {
+        ProjectFileDto dto = new() {
+            FormatVersion = CurrentFormatVersion,
             Name = project.Name,
             Author = project.Author,
             Genre = project.Genre,
@@ -174,7 +210,8 @@ public static class ProjectSerializer {
             WritingLog = project.WritingLog.Count == 0 ? null : project.WritingLog.Select(static day => new WritingDayDto { Date = day.Date, Written = day.Written, Total = day.Total }).ToList(),
             BeatSheet = project.BeatSheet is null ? null : new BeatSheetDto {
                 Template = project.BeatSheet.Template,
-                Beats = project.BeatSheet.Beats.Select(static beat => new BeatDto { Name = beat.Name, Description = beat.Description, Percent = beat.ExpectedPercent, Chapter = beat.ChapterId, Notes = beat.Notes }).ToList()
+                ForgeId = NullIfEmpty(project.BeatSheet.ForgeId),
+                Beats = project.BeatSheet.Beats.Select(static beat => ToDto(beat)).ToList()
             },
             Books =project.Books.Select(static book => new BookDto { Id = book.Id, Title = book.Title, Synopsis = book.Synopsis }).ToList(),
             Chapters = project.Chapters.Select(chapter => new ChapterDto {
@@ -187,6 +224,10 @@ public static class ProjectSerializer {
                 PointOfView = NullIfEmpty(chapter.PointOfView),
                 StoryDate = NullIfEmpty(chapter.StoryDate),
                 TrackRevisions = chapter.TrackRevisions,
+                ForgeId = NullIfEmpty(chapter.ForgeId),
+                Synced = chapter.IsSynced,
+                Outline = ToDto(chapter.Outline),
+                Audit = ToDto(chapter.Audit),
                 Comments = chapter.Comments.Count == 0 ? null : chapter.Comments.Select(static comment => new CommentDto {
                     Id = comment.Id,
                     Kind = comment.Kind,
@@ -205,6 +246,8 @@ public static class ProjectSerializer {
             Entities = project.Entities.Select(static entity => new EntityDto {
                 Id = entity.Id,
                 Kind = entity.Kind,
+                ForgeId = NullIfEmpty(entity.ForgeId),
+                State = NullIfEmpty(entity.State.Select(static state => new StateDto { Field = state.Field, Value = state.Value, AsOf = state.AsOf }).ToList()),
                 Name = entity.Name,
                 Aliases = entity.Aliases,
                 Summary = entity.Summary,
@@ -223,9 +266,15 @@ public static class ProjectSerializer {
                 Id = thread.Id,
                 Name = thread.Name,
                 Description = thread.Description,
-                Status = thread.Status
+                Status = thread.Status,
+                ForgeId = NullIfEmpty(thread.ForgeId),
+                Planted = NullIfEmpty(thread.Planted),
+                PlannedPayoff = NullIfEmpty(thread.PlannedPayoff),
+                PaidOffIn = NullIfEmpty(thread.PaidOffIn)
             }).ToList()
         };
+        WriteForge(project, dto);
+        return dto;
     }
 
     private static string? NullIfEmpty(string value) {
@@ -341,6 +390,35 @@ public static class ProjectSerializer {
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public BeatSheetDto? BeatSheet { get; set; }
+
+        // Format version 3: the Novel Forge data (see ProjectSerializer.Forge.cs).
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BibleDto? Bible { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<ArcDto>? Arcs { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<RelationshipStateDto>? RelationshipMatrix { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<WorldStateDto>? WorldState { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public RecapDto? Recap { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public StyleGuideDto? StyleGuide { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UnsortedDto>? Unsorted { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ForgeSettings { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? RetiredIds { get; set; }
     }
 
     internal sealed class WritingDayDto {
@@ -351,6 +429,10 @@ public static class ProjectSerializer {
 
     internal sealed class BeatSheetDto {
         public string Template { get; set; } = "";
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ForgeId { get; set; }
+
         public List<BeatDto> Beats { get; set; } = [];
     }
 
@@ -363,6 +445,12 @@ public static class ProjectSerializer {
         public Guid? Chapter { get; set; }
 
         public string Notes { get; set; } = "";
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? TargetChapter { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Status { get; set; }
     }
 
     internal sealed class BookDto {
@@ -391,6 +479,18 @@ public static class ProjectSerializer {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool TrackRevisions { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ForgeId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Synced { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public OutlineDto? Outline { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AuditDto? Audit { get; set; }
+
         /// <summary>Only in recovery snapshots; normal project files keep chapter text in Manuscript/*.txt.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? Text { get; set; }
@@ -399,6 +499,13 @@ public static class ProjectSerializer {
     internal sealed class EntityDto {
         public Guid Id { get; set; }
         public EntityKind Kind { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ForgeId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<StateDto>? State { get; set; }
+
         public string Name { get; set; } = "";
         public string Aliases { get; set; } = "";
         public string Summary { get; set; } = "";
@@ -425,6 +532,18 @@ public static class ProjectSerializer {
         public string Name { get; set; } = "";
         public string Description { get; set; } = "";
         public PlotThreadStatus Status { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ForgeId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Planted { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? PlannedPayoff { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? PaidOffIn { get; set; }
     }
 
     internal sealed class CommentDto {

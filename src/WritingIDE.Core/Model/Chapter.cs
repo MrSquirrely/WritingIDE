@@ -11,6 +11,27 @@ public enum ChapterStatus {
     Final
 }
 
+/// <summary>
+/// How far a chapter is through the Novel Forge cycle. It sits beside <see cref="ChapterStatus"/>, which is the
+/// writer's own editorial label, and is worked out from what exists rather than set by hand.
+/// </summary>
+public enum ForgeStage {
+    /// <summary>Nothing yet: no outline and no prose.</summary>
+    None,
+
+    /// <summary>Has a beat sheet.</summary>
+    Outlined,
+
+    /// <summary>Has prose.</summary>
+    Drafted,
+
+    /// <summary>Its events are recorded in the recap and the dynamic state.</summary>
+    Synced,
+
+    /// <summary>Synced, and has an audit report.</summary>
+    Audited
+}
+
 /// <summary>A manuscript document. The novel equivalent of a source file.</summary>
 public sealed class Chapter : ObservableObject {
     public Chapter(string title) {
@@ -31,6 +52,22 @@ public sealed class Chapter : ObservableObject {
     public string Synopsis { get; set => SetProperty(ref field, value); } = "";
 
     public ChapterStatus Status { get; set => SetProperty(ref field, value); } = ChapterStatus.Draft;
+
+    /// <summary>
+    /// The chapter's Novel Forge ID, such as <c>ch-07</c> or <c>ch-00-prologue</c>. The project numbers chapters in
+    /// manuscript order (see <see cref="NovelProject.RenumberChapters"/>); once a chapter is synced its ID is fixed,
+    /// because the recap and the dynamic state refer to it.
+    /// </summary>
+    public string ForgeId { get; set => SetProperty(ref field, value); } = "";
+
+    /// <summary>True once the chapter's events have been recorded in the recap and the dynamic state.</summary>
+    public bool IsSynced { get; set => SetProperty(ref field, value); }
+
+    /// <summary>The chapter's beat sheet; null until it is outlined.</summary>
+    public ChapterOutline? Outline { get; set => SetChild(ref field, value); }
+
+    /// <summary>The latest audit report on the chapter; null until it is audited.</summary>
+    public ChapterAudit? Audit { get; set => SetChild(ref field, value); }
 
     /// <summary>Whose point of view the chapter is told from (a character name or "First person"); empty to detect it.</summary>
     public string PointOfView { get; set => SetProperty(ref field, value); } = "";

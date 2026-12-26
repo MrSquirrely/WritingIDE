@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mz="http://schemas.muzzle.dev/wpf"
+             xmlns:views="clr-namespace:WritingIDE.Views"
              Background="{DynamicResource SurfaceBrush}">
   <Grid Margin="28,20">
     <Grid.ColumnDefinitions>
@@ -27,7 +28,9 @@
       </StackPanel>
     </DockPanel>
 
-    <DockPanel Grid.Row="1">
+    <TabControl Grid.Row="1">
+      <TabItem Header="Notes">
+    <DockPanel Margin="4,10,4,4">
       <StackPanel DockPanel.Dock="Top">
         <TextBlock Style="{StaticResource FormLabel}" Text="Logline" Margin="0,0,0,3" />
         <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Project.Synopsis, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
@@ -38,6 +41,92 @@
                VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cambria" FontSize="15"
                mz:MuzzleAssist.Placeholder="Premise &amp; tone, themes, the world's rules, the relationship or plot arc, secrets and their rules, hooks for later..." />
     </DockPanel>
+      </TabItem>
+      <TabItem Header="Premise">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="4,10,4,4">
+            <TextBlock Style="{StaticResource FormLabel}" Text="Bible header" Margin="0,0,0,4" />
+            <views:FieldListEditor Fields="{Binding Project.Bible.Header}" Suggested="{Binding SuggestedHeader}" />
+            <TextBlock Style="{StaticResource FormLabel}" Text="Premise" />
+            <views:FieldListEditor Fields="{Binding Project.Bible.Premise}" Suggested="{Binding SuggestedPremise}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Setting">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="4,10,4,4">
+            <TextBlock Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap" Text="The setting as a whole. Each place has its own entry under Places." />
+            <views:FieldListEditor Fields="{Binding Project.Bible.Setting}" Suggested="{Binding SuggestedSetting}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Plot structure">
+        <DockPanel Margin="4,10,4,4">
+          <views:FieldListEditor DockPanel.Dock="Top" Fields="{Binding Project.Bible.PlotStructure}" Suggested="{Binding SuggestedPlot}" />
+          <DockPanel DockPanel.Dock="Top" Margin="0,12,0,4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Style="{StaticResource LinkButton}" Command="{Binding AddArcCommand}" Content="+ Add arc" Margin="0,0,14,0" />
+              <Button Style="{StaticResource LinkButton}" Command="{Binding RemoveArcCommand}" Content="Remove arc" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource FormLabel}" Margin="0" Text="Arcs (the main structure is on Analyze > Beat Sheet)" />
+          </DockPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="220" />
+              <ColumnDefinition Width="14" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ListBox ItemsSource="{Binding Project.Arcs}" SelectedItem="{Binding SelectedArc}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" AutomationProperties.Name="Arcs">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="2,4">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ForgeId}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <DockPanel Grid.Column="2">
+              <TextBox DockPanel.Dock="Top" Style="{StaticResource FormTextBox}" Text="{Binding SelectedArc.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6" AutomationProperties.Name="Arc name" />
+              <DataGrid Style="{StaticResource IdeDataGrid}" IsReadOnly="False" CanUserAddRows="True" CanUserDeleteRows="True" ItemsSource="{Binding SelectedArc.Beats}" AutomationProperties.Name="Arc beats">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Beat" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="170" />
+                  <DataGridTextColumn Header="Target ch" Binding="{Binding TargetChapter, UpdateSourceTrigger=PropertyChanged}" Width="90" />
+                  <DataGridTextColumn Header="Summary" Binding="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                  <DataGridTextColumn Header="Status" Binding="{Binding Status, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Changelog">
+        <DataGrid Style="{StaticResource IdeDataGrid}" Margin="4,10,4,4" ItemsSource="{Binding Project.Bible.Changelog}" AutomationProperties.Name="Bible changelog">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="110" />
+            <DataGridTextColumn Header="Step" Binding="{Binding Command}" Width="110" />
+            <DataGridTextColumn Header="Change" Binding="{Binding Change}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+      <TabItem Header="{Binding UnsortedHeader}">
+        <DockPanel Margin="4,10,4,4">
+          <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap"
+                     Text="Text from an import that has no place in the bible's sections. It is kept exactly as it was and goes back out on export. Move what you want into an entry, then remove it here." />
+          <Button DockPanel.Dock="Bottom" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Command="{Binding RemoveUnsortedCommand}" Content="Remove the selected text..." />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="240" />
+              <ColumnDefinition Width="14" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ListBox ItemsSource="{Binding Project.Unsorted}" SelectedItem="{Binding SelectedUnsorted}" DisplayMemberPath="Source" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" AutomationProperties.Name="Unsorted texts" />
+            <TextBox Grid.Column="2" Style="{StaticResource FormTextBox}" Text="{Binding SelectedUnsorted.Text, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True"
+                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" AutomationProperties.Name="Unsorted text" />
+          </Grid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
 
     <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto">
       <StackPanel>

@@ -1,0 +1,146 @@
+<UserControl x:Class="WritingIDE.Views.StoryRecapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
+             xmlns:views="clr-namespace:WritingIDE.Views"
+             Background="{DynamicResource SurfaceBrush}">
+  <DockPanel Margin="24,16,24,16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock Text="Story Recap" FontSize="20" FontWeight="SemiBold" />
+      <TextBlock Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap"
+                 Text="What has happened so far, as the prose tells it: a short running summary, digests of finished arcs, the recent chapters in detail, when and where each chapter happens, and things to watch." />
+    </StackPanel>
+    <TabControl SelectedIndex="{Binding SelectedTab}">
+      <TabItem Header="Story so far">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="4,10,4,4" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource FormLabel}" Text="Recap header" Margin="0,0,0,4" />
+            <views:FieldListEditor Fields="{Binding Recap.Header}" Suggested="{Binding SuggestedHeader}" />
+            <TextBlock Style="{StaticResource FormLabel}" Text="Story so far" />
+            <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Recap.StorySoFar, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="220" MinWidth="600"
+                     VerticalContentAlignment="Top" FontFamily="Cambria" FontSize="15" AutomationProperties.Name="Story so far" />
+            <TextBlock Text="{Binding StorySoFarCount}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Recap.Unsorted}" Value="">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
+              <TextBlock Style="{StaticResource FormLabel}" Text="Unsorted: text from an imported recap that has no place in these tabs" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Recap.Unsorted, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="70"
+                       VerticalContentAlignment="Top" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" AutomationProperties.Name="Unsorted recap text" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Arc digests">
+        <Grid Margin="4,10,4,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+              <Button Style="{StaticResource LinkButton}" Command="{Binding AddDigestCommand}" Content="+ Add digest" Margin="0,0,14,0" />
+              <Button Style="{StaticResource LinkButton}" Command="{Binding RemoveDigestCommand}" Content="Remove" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Recap.Digests}" SelectedItem="{Binding SelectedDigest}" DisplayMemberPath="Title" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" AutomationProperties.Name="Arc digests" />
+          </DockPanel>
+          <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" DataContext="{Binding SelectedDigest}">
+            <StackPanel MaxWidth="800" HorizontalAlignment="Left" MinWidth="420">
+              <TextBlock Style="{StaticResource FormLabel}" Text="Title (the arc or chapters it covers)" Margin="0,0,0,4" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Digest title" />
+              <TextBlock Style="{StaticResource FormLabel}" Text="Events" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Events, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="90" VerticalContentAlignment="Top" AutomationProperties.Name="Events" />
+              <TextBlock Style="{StaticResource FormLabel}" Text="Turns" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Turns, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="70" VerticalContentAlignment="Top" AutomationProperties.Name="Turns" />
+              <TextBlock Style="{StaticResource FormLabel}" Text="Still load-bearing" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding StillLoadBearing, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="70" VerticalContentAlignment="Top" AutomationProperties.Name="Still load-bearing" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Chapters">
+        <Grid Margin="4,10,4,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+              <Button Style="{StaticResource LinkButton}" Command="{Binding AddChapterCommand}" Content="+ Add chapter recap" Margin="0,0,14,0" />
+              <Button Style="{StaticResource LinkButton}" Command="{Binding RemoveChapterCommand}" Content="Remove" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Recap.Chapters}" SelectedItem="{Binding SelectedChapter}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Chapter recaps">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="2,4">
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ChapterId, Mode=OneWay}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" /> <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                    <TextBlock Text="{Binding FoldedInto, StringFormat='Folded into {0}'}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding IsFolded, Converter={StaticResource BoolToVisibility}}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+          <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="800" HorizontalAlignment="Left" MinWidth="420">
+              <Grid DataContext="{Binding SelectedChapter}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="170" />
+                  <ColumnDefinition Width="12" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Chapter ID" Margin="0,0,0,4" />
+                  <TextBox Style="{StaticResource FormTextBox}" Text="{Binding ChapterId, UpdateSourceTrigger=PropertyChanged}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" AutomationProperties.Name="Chapter ID" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Title" Margin="0,0,0,4" />
+                  <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Chapter title" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Style="{StaticResource FormLabel}" Text="What happened" />
+              <views:FieldListEditor Fields="{Binding SelectedChapter.Fields}" Suggested="{Binding SuggestedChapterFields}" />
+              <TextBlock Style="{StaticResource FormLabel}" Text="Folded into (the digest that now covers this chapter; empty while it is recent)" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding SelectedChapter.FoldedInto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Folded into" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Timeline">
+        <DockPanel Margin="4,10,4,4">
+          <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap"
+                     Text="When and where each chapter happens in the story. Type in the last row to add one; select a row and press Delete to remove it." />
+          <DataGrid Style="{StaticResource IdeDataGrid}" IsReadOnly="False" CanUserAddRows="True" CanUserDeleteRows="True" ItemsSource="{Binding Recap.Timeline}" AutomationProperties.Name="Timeline">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Ch" Binding="{Binding Chapter, UpdateSourceTrigger=PropertyChanged}" Width="130" />
+              <DataGridTextColumn Header="Story date / time" Binding="{Binding StoryDate, UpdateSourceTrigger=PropertyChanged}" Width="190" />
+              <DataGridTextColumn Header="Elapsed since previous" Binding="{Binding Elapsed, UpdateSourceTrigger=PropertyChanged}" Width="170" />
+              <DataGridTextColumn Header="Location(s)" Binding="{Binding Locations, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+              <DataGridTextColumn Header="POV" Binding="{Binding PointOfView, UpdateSourceTrigger=PropertyChanged}" Width="170" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Continuity flags">
+        <DockPanel Margin="4,10,4,4">
+          <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap"
+                     Text="Things to watch: a contradiction to settle, a detail to keep straight. Type in the last row to add one; select a row and press Delete to remove it." />
+          <DataGrid Style="{StaticResource IdeDataGrid}" IsReadOnly="False" CanUserAddRows="True" CanUserDeleteRows="True" ItemsSource="{Binding Recap.Flags}" AutomationProperties.Name="Continuity flags">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Ch" Binding="{Binding Chapter, UpdateSourceTrigger=PropertyChanged}" Width="130" />
+              <DataGridTextColumn Header="Flag" Binding="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

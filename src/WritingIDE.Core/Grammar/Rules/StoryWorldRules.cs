@@ -11,7 +11,7 @@ public sealed class ItemOwnershipRule() : GrammarRule("NW4007", "Item ownership"
     public override IEnumerable<GrammarDiagnostic> Analyze(AnalysisContext context) {
         List<StoryEntity> characters = Continuity.Characters(context).ToList();
         foreach (StoryEntity item in context.Options.Entities.Entities.Where(static entity => entity.Kind == EntityKind.Item)) {
-            string? ownerName = Continuity.Attribute(item, "Owner", "Belongs to", "Owned by");
+            string? ownerName = Continuity.Attribute(item, "Owner", "Belongs to", "Owned by", "Current holder");
             StoryEntity? owner = ownerName is null ? null : context.Options.Entities.FindByName(ownerName);
             if (owner is null) {
                 continue;

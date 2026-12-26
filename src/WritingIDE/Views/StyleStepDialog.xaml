@@ -1,0 +1,41 @@
+<mz:MuzzleWindow x:Class="WritingIDE.Views.StyleStepDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="Style: create, import or switch" Width="660" SizeToContent="Height" ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
+                 NonClientAreaBackground="{DynamicResource ChromeBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="OkButton" Style="{StaticResource PrimaryDialogButton}" Content="Continue" IsDefault="True" Click="OnOk" />
+        <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="18,14,18,16">
+      <TextBlock Text="Style guide" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock x:Name="CurrentText" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,0" />
+      <TextBlock x:Name="KeepText" TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,4,0,8"
+                 Text="The guide the project has now is saved to the project's Backups folder before it is replaced. Only the style guide changes." />
+
+      <RadioButton x:Name="CreateRadio" GroupName="Mode" IsChecked="True" Margin="0,8,0,2" HorizontalAlignment="Left" Content="Start a new, empty guide" Checked="OnModeChanged" />
+      <RadioButton x:Name="AiRadio" GroupName="Mode" Margin="0,6,0,2" HorizontalAlignment="Left" Content="Draft a guide from my chapters with AI" Checked="OnModeChanged"
+                   ToolTip="Sends the opening of up to three chapters (about a thousand words each) and nothing from the bible." />
+      <StackPanel x:Name="NamePanel" Margin="22,2,0,0">
+        <TextBlock Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Text="Guide name" />
+        <TextBox x:Name="NameBox" Style="{StaticResource FormTextBox}" Width="320" HorizontalAlignment="Left" AutomationProperties.Name="Guide name" TextChanged="OnTextChanged" />
+      </StackPanel>
+
+      <RadioButton x:Name="ImportRadio" GroupName="Mode" Margin="0,10,0,2" HorizontalAlignment="Left" Content="Import a guide into this project (a copy; the file is not used again)" Checked="OnModeChanged" />
+      <RadioButton x:Name="SwitchRadio" GroupName="Mode" Margin="0,6,0,2" HorizontalAlignment="Left" Content="Switch to a shared guide and leave it where it is (other books can use it too)" Checked="OnModeChanged" />
+      <StackPanel x:Name="PathPanel" Margin="22,2,0,0">
+        <TextBlock Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Text="A style-guide.md file, or a style-guide folder" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Margin="6,0,0,0" Content="Folder..." Click="OnChooseFolder" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Margin="6,0,0,0" Content="File..." Click="OnChooseFile" />
+          <TextBox x:Name="PathBox" Style="{StaticResource FormTextBox}" AutomationProperties.Name="Style guide file or folder" TextChanged="OnTextChanged" />
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </DockPanel>
+</mz:MuzzleWindow>

@@ -97,6 +97,55 @@ The wind had been rising since noon...
 
 Block types are `NOVEL` or `SERIES` (with a multi-line `Notes:` field for the bible), `BOOK` (chapter blocks after it belong to it), `CHAPTER`, `CHARACTER`, `PLACE`, `ITEM`, `FACTION`, `EVENT`, `LORE` and `CONTINUE`. Common synonyms work too, such as `LOCATION`, `ORGANIZATION`, `CONCEPT` or `MAGIC`. The parser also accepts Markdown bullets and bold field names and `### TYPE: Name` headers, and it ignores code fences and chatter before the first block. Text with no blocks is imported as a plain manuscript, split at Markdown headings or lines like `Chapter 3` and `Prologue`.
 
+## Importing a Novel Forge project
+
+**File > Import Novel Forge Project** reads a novel kept the Novel Forge way: a folder of linked Markdown files. Choose the whole folder, or one file or one folder from it. Both layouts are read: single files (`story-bible.md`, `style-guide.md`, `story-recap.md`) and folders (`bible/`, `style-guide/`, `recap/`), along with `outlines/`, `chapters/`, `audits/` and the optional `novel-forge.md`. If a store exists in both forms, the folder is read and the single file is reported as stale. Nothing in the folder is ever changed.
+
+Before anything is saved, a preview shows:
+
+- **Counts by type**, and for every item whether it is **New**, an **Update** (the project already has that ID) or has the **Same name** as something in the project under a different ID.
+- For a same-name item, you choose **Merge**, **Keep both** or **Skip**. Import stays disabled until each one has an answer. Any other item can be set to Skip.
+- **What could not be read**, and **broken references**: IDs that a field names but that no entry, thread, arc or style rule has. Neither stops the import.
+
+What the import does:
+
+- Entries, threads, arcs and chapters keep the IDs the files gave them. Chapter IDs such as `ch-00-prologue` and `ch-07a-interlude` put the chapter in the right place.
+- Field labels are kept as written. A label that is close to a Novel Forge one ("Want" for "Want (external)") is treated as that field, anything else is a custom field, and `<!-- comment -->` placeholders count as empty. The tags `(proposed)` and `(stub from ch-NN)` stay in the value.
+- IDs written in an entry's fields become relationships between the entries.
+- Chapter prose is kept line for line, scene markers included. The markers do not count as words.
+- Text with no place to go is kept under **Unsorted**, with the file and heading it came from.
+- When an import updates anything, the saved project is zipped into `Backups/` first, and a chapter whose prose is replaced gets a snapshot of the text it had ("Before Novel Forge import"). If the backup cannot be made, nothing is imported.
+- In a series, the chapters go into the book you pick; the bible, recap and style guide belong to the whole project.
+- A style guide can be copied into the project or kept linked to the place it was read from, for a guide shared by several books.
+
+A file that is not Novel Forge is handed to the ordinary importer above.
+
+## Exporting a Novel Forge folder
+
+**File > Export Novel Forge Folder** writes the project as a folder Novel Forge can read: the story bible, the style guide, the story recap, and an outline, a chapter and an audit file per chapter.
+
+- Choose one file or a folder of files for each of the bible, the recap and the style guide. The window starts from the form the folder already uses.
+- The window lists every file first and says whether it is new, unchanged or would replace what is there.
+- A file that would change is copied into `.novel-forge/archive/<date-time>/` before it is replaced. When you change form, the other form is moved there too, so Novel Forge does not read a stale copy.
+- `novel-forge.md` is read for `chapters_dir` and `recap_path` and is never changed.
+- The Index is rebuilt from the entries. IDs, fields, table rows, scene markers and prose are written as they are in the project.
+- Chapters with no scene markers get them in the exported file only; untick the box to leave them out.
+- In a series, one book is exported at a time, with the whole bible.
+- A style guide shared from outside the project is left out unless you tick the box.
+
+## Novel Forge screens
+
+- **Entry editor**: each entry shows its permanent ID, its **fixed facts** and its **current state** as two separate panels. Every state value has the chapter it is true "as of" beside it. **Add the standard fields** adds the fields Novel Forge keeps for that kind of entry. **Links from this entry** lists every ID written in its fields (click one to open it; an ID that names nothing is greyed out), and **Mentioned in** lists every place in the bible, an outline or the recap that names the entry.
+- **Chapter outline** (Project > Chapter Outline, or right-click a chapter): the chapter header, one card per scene with its fields and beats, how the chapter ends, and notes for drafting.
+- **Story Recap** (Project menu): story so far, arc digests, recent chapters, the timeline and continuity flags.
+- **Story State and Relationships**: the relationship matrix, the world state, and every entry's current state in one list.
+- **Style Guide**: numbered sections and rules with permanent IDs. A guide shared from outside the project is read-only until you choose to edit it.
+- **Story Bible** has tabs for the premise, setting, plot structure and arcs, the changelog, and any unsorted text from an import.
+- **Plot Threads** shows each thread's ID, where it was planted, its planned payoff, and where it is mentioned.
+- **Chapter stage**: the Solution Explorer shows *outlined*, *drafted*, *synced* or *audited* after each chapter, and the Chapter Info panel says what the next step is.
+- **Scene markers** (`<!-- scene:ch-01.s1 -->`) are kept in the chapter but shown only as a small "scene 1" label, and cannot be typed into or deleted while hidden. View > Show Scene Markers shows and unlocks them. Grammar checks and word counts ignore them.
+- **Project > Reclassify Lore Entries** turns each old Lore entry into a world rule, culture, term, history entry or item, and rewrites its ID where the bible, outlines and recap name it. It is offered once after an older project is upgraded.
+
 ## Autosave and crash recovery
 
 - **Crash recovery is always on.** While there are unsaved changes, WritingIDE snapshots the whole project, including every chapter's current text, every 30 seconds. It also takes a snapshot on an unexpected error and when Windows shuts down. Snapshots live in `%LocalAppData%\WritingIDE\Recovery`, never in your project folder. The next time you open the project, WritingIDE offers to recover the unsaved work, and you review it and Save to keep it. Saving, or choosing not to save on close, deletes the snapshot.
@@ -174,6 +223,29 @@ File > Export (Ctrl+Shift+E) exports the whole manuscript, one book of a series,
 The export is offered under a name that says what is in it: one chapter is `Series - Book - Chapter Name` (`Novel - Chapter Name` in a novel), one book of a series is `Series - Book`, and everything else the project's name.
 
 `*italic*`, `_italic_`, `**bold**` and `***bold italic***` in the manuscript become real italics and bold in DOCX, EPUB and PDF. Choose the **font** in the Export dialog (any installed font or one added to WritingIDE). PDF and EPUB embed it, unless its licence forbids embedding, in which case you get a note and the layout's own font; Word only names it. Extensions can add more formats.
+
+## Novel Forge workflow
+
+The Workflow menu holds the Novel Forge cycle: bible, outline, draft, sync, audit, revise. Every step can be done by hand. Where a step offers the AI, it uses the provider from AI > AI Settings and sends only what the chapter needs: the entries the chapter names (with their fixed facts and current state), the world's rules, the recap up to that chapter, the open threads, and the core rules of the style guide. It never sends the whole bible or the whole manuscript, and you read and approve what comes back before anything is saved.
+
+Each step changes only its own part of the project:
+
+| Step | What it does | What it changes |
+|---|---|---|
+| **Bible: Guided Setup** | Lists what the bible does not say yet (empty premise, setting and plot fields, entries with no hook or key fields) and takes your answers. Blank answers stay gaps. The AI can suggest answers for you to edit. | The bible |
+| **Lore: Add or Update an Entry** | Opens one entry with its standard fields, new or existing. With the AI: it drafts the fields from a line or two, and you tick which to keep. A field you already wrote is never ticked for you. | That entry |
+| **Style: Create, Import or Switch** | Starts an empty guide, drafts one from the opening of up to three chapters with the AI, imports a `style-guide.md` file or `style-guide` folder, or switches to a shared guide and leaves it where it is. | The style guide |
+| **Outline: Plan This Chapter** | Makes the outline and fills its empty header fields from the last chapter's "Ends on", the open threads and the arc beats aimed at the chapter. *Plan the Scenes with AI* proposes a whole beat sheet, shown beside the current one to edit. | The outline |
+| **Draft: Write the Scenes** | Lists the outlined scenes and what is written of each. *Lay out the scenes* adds an empty pair of scene markers per scene to write between; the AI can draft the selected scene for you to edit. A tick box marks the chapter drafted. | The chapter, and the outline's status |
+| **Sync: Record This Chapter** | See below. | Recap, current state, open threads, arc status, stub entries for new names |
+| **Audit: Check This Chapter** | Checks the scene markers and the prose against the outline (missing or unplanned scenes, people the outline has present who are never named, length against the target, IDs that point at nothing) and opens the report. *Add findings from AI* adds continuity, voice and style findings. Double-click a finding to go to its place. | The audit report |
+| **Revise: Rewrite the Selection** | Rewrites the selected passage, by hand or to an instruction with the AI (also on the editor's right-click AI menu). | That passage |
+
+**Sync works from the prose, not the outline.** You record what happened (or have the AI read the chapter and fill the record in): the chapter's recap, its timeline row, what is now true of each entry, relationships that shifted, the world, what happened to each thread, arc beats reached, new names, and flags for later chapters. *Review the changes* then lists every change this means, one row each with what is there now and what it becomes. Untick what you do not want; nothing is saved before you accept. Sync never edits a fixed fact: if the chapter gives a character a different age, role or appearance than the entry says, that is reported as a conflict at the top of the review and written to the Output window, and the entry is left alone. A state value stamped with a later chapter is not ticked for you, so syncing an old chapter late does not turn newer state back.
+
+**Order.** Sync warns when an earlier chapter with prose is not synced yet, when later chapters are synced already, and when the chapter was synced before. Outline and Draft warn (and adding a chapter says so, once the project uses outlines or sync) when the chapter before has prose that is not synced, because the recap and state they plan from would be out of date.
+
+**Nothing is lost.** Before the Style step replaces the style guide, before an AI outline replaces an outline and before an audit replaces a report, the old one is written to the project's `Backups` folder as a Markdown file. Before Revise replaces a passage, and before an AI draft replaces a scene that already has prose, the chapter is saved as a snapshot (the chapter's Snapshots list brings it back). If the copy cannot be saved (for example the project has never been saved), nothing is replaced.
 
 ## Formatting and fonts
 

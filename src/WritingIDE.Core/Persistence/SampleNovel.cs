@@ -220,7 +220,7 @@ internal static class SampleNovel {
         entity.Aliases = aliases;
         entity.Summary = summary;
         foreach ((string key, string value) in attributes) {
-            EntityAttribute? attribute = entity.Attributes.FirstOrDefault(a => a.Key == key);
+            EntityAttribute? attribute = ForgeFields.Find(entity, key);
             if (attribute is null) {
                 entity.Attributes.Add(new EntityAttribute(key, value));
             }

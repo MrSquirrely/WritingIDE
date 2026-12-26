@@ -1,0 +1,100 @@
+<UserControl x:Class="WritingIDE.Views.StyleGuideView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mz="http://schemas.muzzle.dev/wpf"
+             xmlns:views="clr-namespace:WritingIDE.Views"
+             xmlns:inf="clr-namespace:WritingIDE.Infrastructure"
+             Background="{DynamicResource SurfaceBrush}">
+  <DockPanel Margin="24,16,24,16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock Text="Style Guide" FontSize="20" FontWeight="SemiBold" />
+      <TextBlock Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap"
+                 Text="How the prose is written: point of view, tense, pacing, dialogue, diction. It has no names or plot in it, so several books can share one. Each rule has a permanent ID that an audit can cite." />
+      <Border BorderBrush="{DynamicResource InfoBorderBrush}" Background="{DynamicResource InfoPanelBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,10,0,0"
+              Visibility="{Binding IsShared, Converter={StaticResource BoolToVisibility}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource TileButton}" Padding="10,5" Margin="12,0,0,0" Command="{Binding UnlockCommand}" Content="Edit anyway..."
+                  Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}" />
+          <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{Binding SharedText, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="Other books may use it too, so it is read-only here until you choose to edit it." /></TextBlock>
+        </DockPanel>
+      </Border>
+    </StackPanel>
+
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource InfoBorderBrush}" Background="{DynamicResource InfoPanelBrush}" BorderThickness="1" CornerRadius="10" Padding="14"
+            Visibility="{Binding HasGuide, Converter={x:Static inf:BoolToVisibilityConverter.Inverted}}">
+      <StackPanel>
+        <TextBlock Text="This project has no style guide yet." FontWeight="SemiBold" />
+        <TextBlock Foreground="{DynamicResource LabelBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Start an empty one with the standard sections, or bring one in with File > Import Novel Forge Project (choose a style-guide.md file or a style-guide folder)." />
+        <Button Style="{StaticResource TileButton}" Padding="10,5" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding CreateCommand}" Content="Start a style guide" />
+      </StackPanel>
+    </Border>
+
+    <Grid Visibility="{Binding HasGuide, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding CanEdit}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="360" />
+        <ColumnDefinition Width="18" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <TextBlock Style="{StaticResource FormLabel}" Text="Guide header" />
+          <views:FieldListEditor Fields="{Binding Guide.Header}" Suggested="{Binding SuggestedHeader}" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Guide.Sections}" SelectedItem="{Binding SelectedSection}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Style guide sections">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="2,4">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Rules.Count}" Foreground="{DynamicResource SubtleTextBrush}" Margin="8,0,0,0" />
+                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Number, Mode=OneWay}" Foreground="{DynamicResource SubtleTextBrush}" /><Run Text=". " Foreground="{DynamicResource SubtleTextBrush}" /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="2">
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Style="{StaticResource FormLabel}" Text="Section title" Margin="0,0,0,4" />
+          <TextBox Style="{StaticResource FormTextBox}" Text="{Binding SelectedSection.Title, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" AutomationProperties.Name="Section title" />
+          <DockPanel Margin="0,12,0,4">
+            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding AddRuleCommand}" Content="+ Add rule" />
+            <TextBlock Style="{StaticResource FormLabel}" Margin="0" Text="Rules" />
+          </DockPanel>
+          <TextBlock Text="{Binding RuleHint}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap" />
+          <DataGrid Style="{StaticResource IdeDataGrid}" IsReadOnly="False" CanUserAddRows="False" ItemsSource="{Binding SelectedSection.Rules}" MaxHeight="320" GridLinesVisibility="Horizontal"
+                    HorizontalGridLinesBrush="{DynamicResource DividerBrush}" AutomationProperties.Name="Rules">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="96" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" />
+              <DataGridTextColumn Header="Rule" Binding="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="*">
+                <DataGridTextColumn.ElementStyle>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="Margin" Value="4,3" />
+                  </Style>
+                </DataGridTextColumn.ElementStyle>
+                <DataGridTextColumn.EditingElementStyle>
+                  <Style TargetType="TextBox">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="AcceptsReturn" Value="True" />
+                  </Style>
+                </DataGridTextColumn.EditingElementStyle>
+              </DataGridTextColumn>
+              <DataGridTemplateColumn Width="40">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource ToolButton}" Padding="2" ToolTip="Remove rule" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                      <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" FontSize="11" Foreground="{DynamicResource ErrorBrush}" />
+                    </Button>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Style="{StaticResource FormLabel}" Text="Notes, examples and reference text for this section" />
+        </StackPanel>
+        <TextBox Style="{StaticResource FormTextBox}" Text="{Binding SelectedSection.Body, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="120"
+                 VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cambria" FontSize="14" AutomationProperties.Name="Section notes" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

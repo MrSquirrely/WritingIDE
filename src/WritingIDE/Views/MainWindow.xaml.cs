@@ -455,6 +455,7 @@ public partial class MainWindow : MuzzleWindow {
             case ChapterNode { Chapter: Chapter chapter }:
                 menu.Items.Add(CreateItem("Open", () => _viewModel.OpenChapter(chapter), "\uE8A5", "Enter", bold: true));
                 menu.Items.Add(CreateItem("Open in Second Pane", () => _viewModel.OpenChapterInSplitPane(chapter), "\uE89F"));
+                menu.Items.Add(CreateItem(chapter.Outline is null ? "Create Outline" : "Open Outline", () => _viewModel.OpenOutline(chapter), "\uE8FD"));
                 menu.Items.Add(new Separator());
                 if (_viewModel.NextChapterInBook(chapter) is Chapter next) {
                     menu.Items.Add(CreateItem($"Merge with '{next.Title}'", () => _viewModel.MergeWithNext(chapter), "\uE8C8"));

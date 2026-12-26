@@ -12,6 +12,7 @@ using Muzzle.Theme.Controls;
 
 using WritingIDE.Core;
 using WritingIDE.Core.Analysis;
+using WritingIDE.Core.Export;
 using WritingIDE.Core.Grammar;
 using WritingIDE.Core.Import;
 using WritingIDE.Core.Model;
@@ -82,6 +83,8 @@ public sealed partial class MainViewModel : ObservableObject {
         OptionsCommand = new RelayCommand(ShowOptions, () => HasProject);
         AboutCommand = new RelayCommand(ShowAbout);
         ImportCommand = new RelayCommand(Import, () => HasProject);
+        ImportForgeCommand = new RelayCommand(ImportForge, () => HasProject);
+        ExportForgeCommand = new RelayCommand(ExportForge, () => HasProject);
         ClearOutputCommand = new RelayCommand(() => {
             _output.Clear();
             OnPropertyChanged(nameof(OutputText));
@@ -782,6 +785,10 @@ public sealed partial class MainViewModel : ObservableObject {
 
     public ICommand ImportCommand { get; }
 
+    public ICommand ImportForgeCommand { get; }
+
+    public ICommand ExportForgeCommand { get; }
+
     // =====================================================================
     // Project lifecycle
     // =====================================================================
@@ -894,6 +901,11 @@ public sealed partial class MainViewModel : ObservableObject {
                 document.MarkSaved();
             }
             RecoveryStore.Delete(Project.FilePath);
+            if (Project.MigrationBackupPath is string backup) {
+                Project.MigrationBackupPath = null;
+                Log($"The project was upgraded to the current format. A backup of it as it was is in '{backup}'.");
+                Notify($"Project upgraded. The old version is backed up in {ProjectMigration.BackupFolder}\\{Path.GetFileName(backup)}.", NotificationKind.Info);
+            }
             if (automatic) {
                 StatusText = $"Autosaved at {DateTime.Now:t}";
             }
@@ -927,6 +939,10 @@ public sealed partial class MainViewModel : ObservableObject {
             Log($"warning: {warning}");
             Notify(warning, NotificationKind.Warning);
         }
+        if (project.LoadedFormatVersion < ProjectSerializer.CurrentFormatVersion) {
+            Log($"'{project.Name}' was saved in an older format (version {project.LoadedFormatVersion}). It has been upgraded in memory: story elements, threads and chapters now have Novel Forge IDs. "
+                + $"Nothing on disk has changed. The first save backs the project up to the {ProjectMigration.BackupFolder} folder before writing the new format.");
+        }
 
         SolutionItems.Clear();
         SolutionItems.Add(new ProjectNode(project));
@@ -946,6 +962,7 @@ public sealed partial class MainViewModel : ObservableObject {
         RecentProjects.Add(project.FilePath);
         Git.RequestRefresh();
         Log($"Opened project '{project.Name}': {project.Chapters.Count} chapters, {project.Entities.Count} story elements.");
+        OfferLoreReclassify();
         RaiseProjectChanged();
         UpdateProjectStatistics();
 
@@ -1119,6 +1136,7 @@ public sealed partial class MainViewModel : ObservableObject {
         }
         project.Chapters.Insert(insertAt, chapter);
         Log($"Added chapter '{title}'.");
+        WarnIfStartedEarly(chapter);
         OpenChapter(chapter);
         return chapter;
     }
@@ -1213,6 +1231,12 @@ public sealed partial class MainViewModel : ObservableObject {
             return;
         }
         foreach (ChapterDocumentViewModel document in Documents.OfType<ChapterDocumentViewModel>().Where(d => d.Chapter == chapter).ToList()) {
+            CloseDocument(document);
+        }
+        foreach (OutlineDocumentViewModel document in Documents.OfType<OutlineDocumentViewModel>().Where(d => d.Chapter == chapter).ToList()) {
+            CloseDocument(document);
+        }
+        foreach (AuditDocumentViewModel document in Documents.OfType<AuditDocumentViewModel>().Where(d => d.Chapter == chapter).ToList()) {
             CloseDocument(document);
         }
         if (chapter.FileName.Length > 0) {
@@ -1668,6 +1692,97 @@ public sealed partial class MainViewModel : ObservableObject {
         Log($"========== Import: {summary} ==========");
         StatusText = $"Import: {summary}";
         Notify($"Import complete: {summary}.", summary.Total > 0 ? NotificationKind.Success : NotificationKind.Warning);
+
+        if (summary.Chapters.Count > 0) {
+            OpenChapter(summary.Chapters[0]);
+        }
+        // Imported words are not words written today.
+        _progressPaused = false;
+        ResetProgressBaseline();
+        UpdateProjectStatistics();
+        _ = AnalyzeAllAsync(quiet: true);
+        return summary;
+    }
+
+    private void ImportForge() {
+        if (Project is null) {
+            return;
+        }
+        ForgeImportDialog dialog = new(Project, GetChapterText, SetChapterText) { Owner = Application.Current.MainWindow };
+        if ((dialog.ShowDialog() == true) && (dialog.Plan is not null)) {
+            ApplyForgeImport(dialog.Plan);
+        }
+        else if (dialog.UseOrdinaryImport) {
+            Import();
+        }
+    }
+
+    private void ExportForge() {
+        if (Project is null) {
+            return;
+        }
+        Book? current = Project.Books.FirstOrDefault(book => book.Id == ActiveChapter?.Chapter.BookId);
+        ForgeExportDialog dialog = new(Project, GetChapterText, current) { Owner = Application.Current.MainWindow };
+        if ((dialog.ShowDialog() != true) || (dialog.Plan is null)) {
+            return;
+        }
+        ForgeExportPlan plan = dialog.Plan;
+        try {
+            ForgeExportResult result = ForgeExporter.Write(plan);
+            Log("------ Novel Forge export ------");
+            Log($"  to {plan.Folder}");
+            foreach (string warning in plan.Warnings) {
+                Log($"  note: {warning}");
+            }
+            if (result.ArchiveFolder is not null) {
+                Log($"  what was replaced is in {result.ArchiveFolder}");
+            }
+            Log($"  {result}");
+            Notify($"Novel Forge folder exported: {result}.");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+            // A file is archived before it is replaced, so stopping here leaves nothing overwritten without a copy.
+            Log($"Novel Forge export stopped: {exception.Message}");
+            Notify($"The export stopped part-way: {exception.Message}", NotificationKind.Error);
+        }
+    }
+
+    /// <summary>Applies a Novel Forge import the writer has agreed to, and says in the Output pane what it did.</summary>
+    public ForgeImportSummary? ApplyForgeImport(ForgeImportPlan plan) {
+        NovelProject project = Project!;
+        _progressPaused = true;
+        ForgeImportSummary summary;
+        try {
+            summary = ForgeImporter.Apply(project, plan);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+            // The backup or a snapshot could not be written: the import stops rather than overwrite anything unprotected.
+            _progressPaused = false;
+            Log($"Novel Forge import stopped: {exception.Message}");
+            Notify($"Nothing was imported: {exception.Message}", NotificationKind.Error);
+            return null;
+        }
+
+        Log("------ Novel Forge import ------");
+        Log($"  from {plan.Document.SourcePath}");
+        foreach (ForgeProblem problem in plan.Problems) {
+            Log($"  {(problem.IsUnreadable ? "could not be read" : "note")}: {problem}");
+        }
+        foreach (ForgeBrokenReference reference in plan.BrokenReferences) {
+            Log($"  broken reference: {reference}");
+        }
+        if (summary.BackupPath is not null) {
+            Log($"  the saved project was backed up first to {summary.BackupPath}");
+        }
+        if (summary.Snapshots > 0) {
+            Log($"  {summary.Snapshots} chapter(s) had their text replaced; the text they had is in their snapshots as \"{ForgeImporter.SnapshotLabel}\".");
+        }
+        if (summary.UnsortedTexts > 0) {
+            Log($"  {summary.UnsortedTexts} piece(s) of text had no place and were kept as unsorted.");
+        }
+        Log($"========== Novel Forge import: {summary} ==========");
+        StatusText = $"Novel Forge import: {summary}";
+        Notify($"Novel Forge import complete: {summary}.", summary.Total > 0 ? NotificationKind.Success : NotificationKind.Warning);
 
         if (summary.Chapters.Count > 0) {
             OpenChapter(summary.Chapters[0]);
