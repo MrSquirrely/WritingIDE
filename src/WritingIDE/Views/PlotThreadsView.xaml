@@ -39,6 +39,7 @@
 
       <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" DataContext="{Binding Selected}">
         <StackPanel>
+          <TextBlock Text="{Binding Thread.ForgeId}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" ToolTip="This thread's permanent ID" AutomationProperties.Name="Thread ID" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Thread" />
           <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Thread name" />
           <TextBlock Style="{StaticResource FormLabel}" Text="What it promises the reader" />
@@ -46,6 +47,40 @@
                    VerticalContentAlignment="Top" mz:MuzzleAssist.Placeholder="e.g. The compass always points to where Tobias died." AutomationProperties.Name="Thread description" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Status" />
           <ComboBox ItemsSource="{Binding DataContext.Statuses, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Thread.Status}" Width="160" HorizontalAlignment="Left" />
+          <Grid Margin="0,0,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Style="{StaticResource FormLabel}" Text="Planted in" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.Planted, UpdateSourceTrigger=PropertyChanged}" mz:MuzzleAssist.Placeholder="ch-03" AutomationProperties.Name="Planted in" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Style="{StaticResource FormLabel}" Text="Planned payoff" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.PlannedPayoff, UpdateSourceTrigger=PropertyChanged}" mz:MuzzleAssist.Placeholder="Act three, or ch-21" AutomationProperties.Name="Planned payoff" />
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+              <TextBlock Style="{StaticResource FormLabel}" Text="Paid off in" />
+              <TextBox Style="{StaticResource FormTextBox}" Text="{Binding Thread.PaidOffIn, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Paid off in" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Style="{StaticResource FormLabel}" Text="Mentioned in" />
+          <TextBlock Text="Nothing in the bible, the outlines or the recap names this thread yet." Foreground="{DynamicResource SubtleTextBrush}" FontSize="11"
+                     Visibility="{Binding HasMentions, Converter={x:Static inf:BoolToVisibilityConverter.Inverted}}" />
+          <ItemsControl ItemsSource="{Binding Mentions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Style="{StaticResource LinkButton}" Padding="0,3" HorizontalAlignment="Left"
+                        Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                  <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <TextBlock Style="{StaticResource FormLabel}" Text="Marked passages, in reading order (double-click to go there)" Margin="0,16,0,4" />
           <DataGrid Style="{StaticResource IdeDataGrid}" ItemsSource="{Binding Markers}" MaxHeight="360" MouseDoubleClick="OnMarkerDoubleClick" AutomationProperties.Name="Marked passages">
             <DataGrid.Columns>

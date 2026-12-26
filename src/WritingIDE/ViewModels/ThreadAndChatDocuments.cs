@@ -24,6 +24,11 @@ public sealed class ThreadRow(ThreadReport report) {
     public bool HasProblems => Report.Problems.Count > 0;
 
     public IReadOnlyList<ThreadMarkerLocation> Markers => Report.Markers;
+
+    /// <summary>Every place in the bible, an outline or the recap that names this thread's ID.</summary>
+    public IReadOnlyList<ForgeMention> Mentions { get; init; } = [];
+
+    public bool HasMentions => Mentions.Count > 0;
 }
 
 /// <summary>Analyze > Plot Threads: every thread with its setups and payoffs, and what is unresolved.</summary>
@@ -43,6 +48,7 @@ public sealed class PlotThreadsDocumentViewModel : DocumentViewModel {
             }
         });
         RefreshCommand = new RelayCommand(Refresh);
+        OpenLinkCommand = new RelayCommand(Shell.OpenForgeTarget);
     }
 
     public override string Title => "Plot Threads";
@@ -67,6 +73,8 @@ public sealed class PlotThreadsDocumentViewModel : DocumentViewModel {
 
     public ICommand RefreshCommand { get; }
 
+    public ICommand OpenLinkCommand { get; }
+
     protected override FrameworkElement CreateView() {
         return new PlotThreadsView { DataContext = this };
     }
@@ -86,7 +94,7 @@ public sealed class PlotThreadsDocumentViewModel : DocumentViewModel {
         Guid? selected = Selected?.Thread.Id;
         Rows.Clear();
         foreach (ThreadReport report in PlotThreadAnalyzer.Analyze(project, Shell.GetManuscript())) {
-            Rows.Add(new ThreadRow(report));
+            Rows.Add(new ThreadRow(report) { Mentions = ForgeLinks.MentionedIn(project, report.Thread.ForgeId, report.Thread) });
         }
         Selected = Rows.FirstOrDefault(row => row.Thread.Id == selected) ?? Rows.FirstOrDefault();
         int open = Rows.Count(static row => row.Thread.Status == PlotThreadStatus.Open);

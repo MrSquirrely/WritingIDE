@@ -1,0 +1,46 @@
+<mz:MuzzleWindow x:Class="WritingIDE.Views.BibleSetupDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="Bible setup" Width="980" Height="660" MinWidth="760" MinHeight="440"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
+                 NonClientAreaBackground="{DynamicResource ChromeBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="SaveButton" Style="{StaticResource PrimaryDialogButton}" Content="Save answers" IsDefault="True" Click="OnSave" />
+          <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="SuggestButton" Style="{StaticResource LinkButton}" Content="Suggest answers with AI" Click="OnSuggest" Margin="0,0,14,0"
+                  ToolTip="Sends the filled-in parts of the bible and the list of gaps. You edit the suggestions before saving." />
+          <TextBlock x:Name="StateText" Foreground="{DynamicResource LabelBrush}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
+      <TextBlock Text="Bible setup" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,0"
+                 Text="Only what the bible does not say yet is asked. Type an answer where you have one and leave the rest blank: a blank stays a gap for next time. Only the answers you give are saved, and only to the bible." />
+    </StackPanel>
+    <Border x:Name="MissingPanel" DockPanel.Dock="Top" Margin="16,0,16,10" Padding="12,8" CornerRadius="10" BorderThickness="1"
+            BorderBrush="{DynamicResource InfoBorderBrush}" Background="{DynamicResource InfoPanelBrush}">
+      <ItemsControl x:Name="MissingList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding StringFormat='•  {0}'}" TextWrapping="Wrap" Margin="0,2" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <DataGrid x:Name="Grid" Style="{StaticResource IdeDataGrid}" IsReadOnly="False" Margin="16,0,16,12" AutomationProperties.Name="Gaps in the bible">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Part" Binding="{Binding Section}" IsReadOnly="True" Width="120" />
+        <DataGridTextColumn Header="For" Binding="{Binding Target}" IsReadOnly="True" Width="220" />
+        <DataGridTextColumn Header="Missing" Binding="{Binding Field}" IsReadOnly="True" Width="200" />
+        <DataGridTextColumn Header="Your answer" Binding="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</mz:MuzzleWindow>

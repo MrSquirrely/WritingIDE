@@ -1,0 +1,103 @@
+<mz:MuzzleWindow x:Class="WritingIDE.Views.ForgeImportDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="Import a Novel Forge project" Width="1100" Height="740" MinWidth="860" MinHeight="560"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
+                 NonClientAreaBackground="{DynamicResource ChromeBrush}">
+  <DockPanel>
+    <!-- Footer -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ImportButton" Style="{StaticResource PrimaryDialogButton}" Content="Import" IsDefault="True" IsEnabled="False" Click="OnImport" />
+          <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
+        </StackPanel>
+        <WrapPanel VerticalAlignment="Center">
+          <StackPanel x:Name="TargetBookPanel" Orientation="Horizontal" Margin="0,0,16,0" Visibility="Collapsed">
+            <TextBlock Text="Chapters go into:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="TargetBookBox" Width="220" DisplayMemberPath="Title" SelectionChanged="OnBookChanged"
+                      ToolTip="Chapter IDs start again in every book, so an import goes into one book. The bible, recap and style guide belong to the whole project." />
+          </StackPanel>
+          <CheckBox x:Name="LinkStyleCheck" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,4,16,4" Content="Keep the style guide linked to where it was read from"
+                    ToolTip="A style guide has no names or plot in it, so several books can share one. Linked, the project remembers where the shared guide lives and warns before changing it." />
+          <TextBlock x:Name="StateText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" />
+        </WrapPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Source -->
+    <StackPanel DockPanel.Dock="Top" Margin="16,14,16,0">
+      <TextBlock Text="Import a Novel Forge project" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,10"
+                 Text="Choose a whole project folder, or a single file or folder from one: the story bible, style guide, story recap, an outline, a chapter or an audit. Nothing changes in your project until you press Import, and nothing in the folder is changed at all." />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Content="Choose _file..." Click="OnChooseFile" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Content="Choose f_older..." Click="OnChooseFolder" />
+        <TextBox x:Name="SourceBox" Style="{StaticResource FormTextBox}" IsReadOnly="True" mz:MuzzleAssist.Placeholder="No folder or file chosen yet"
+                 AutomationProperties.Name="Folder or file to import" />
+      </DockPanel>
+    </StackPanel>
+
+    <Grid Margin="16,12,16,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="256" />
+        <ColumnDefinition Width="16" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Counts by type -->
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource FormLabel}" Text="What was found" Margin="0,0,0,6" />
+        <TextBlock x:Name="FilesText" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,8,0,0" />
+        <DataGrid x:Name="CountGrid" Style="{StaticResource IdeDataGrid}" AutomationProperties.Name="Counts by type">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="*" />
+            <DataGridTextColumn Header="New" Binding="{Binding New}" Width="40" />
+            <DataGridTextColumn Header="Update" Binding="{Binding Updates}" Width="54" />
+            <DataGridTextColumn Header="Ask" Binding="{Binding NameMatches}" Width="36" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <!-- Items and problems -->
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource FormLabel}" Text="What the import will do" Margin="0,0,0,6" />
+        <DataGrid x:Name="ItemGrid" Grid.Row="1" Style="{StaticResource IdeDataGrid}" AutomationProperties.Name="Items to import">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="92" />
+            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="156" />
+            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="150" />
+            <DataGridTextColumn Header="In your project" Binding="{Binding StatusName}" Width="104" />
+            <DataGridTemplateColumn Header="Do" Width="112">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <ComboBox ItemsSource="{Binding ChoiceNames}" SelectedIndex="{Binding ChoiceIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Margin="0,1" AutomationProperties.Name="What to do with this item" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="*">
+              <DataGridTextColumn.ElementStyle>
+                <Style TargetType="TextBlock">
+                  <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                  <Setter Property="VerticalAlignment" Value="Center" />
+                  <Setter Property="ToolTip" Value="{Binding Detail}" />
+                </Style>
+              </DataGridTextColumn.ElementStyle>
+            </DataGridTextColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock x:Name="ProblemLabel" Grid.Row="2" Style="{StaticResource FormLabel}" Text="Could not be read, and broken references" Margin="0,12,0,6" Visibility="Collapsed" />
+        <TextBox x:Name="ProblemBox" Grid.Row="3" Style="{StaticResource FormTextBox}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="104"
+                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Visibility="Collapsed" AutomationProperties.Name="Problems and broken references" />
+      </Grid>
+    </Grid>
+  </DockPanel>
+</mz:MuzzleWindow>

@@ -170,6 +170,19 @@ public sealed partial class ChapterDocumentViewModel : DocumentViewModel {
 
     public IReadOnlyList<ChapterStatus> Statuses { get; } = Enum.GetValues<ChapterStatus>();
 
+    /// <summary>Where the chapter is in the Novel Forge cycle (outlined, drafted, synced, audited), worked out from what it has.</summary>
+    public string ForgeStageText => ChapterNode.DescribeStage(Chapter, Document.TextLength > 0);
+
+    public string OutlineLinkText => Chapter.Outline is null ? "Create outline" : "Open outline";
+
+    public ICommand OpenOutlineCommand => field ??= new RelayCommand(() => Shell.OpenOutline(Chapter));
+
+    /// <summary>Called when the tab comes to the front: the outline or the sync state may have changed elsewhere.</summary>
+    public void RefreshForgeStage() {
+        OnPropertyChanged(nameof(ForgeStageText));
+        OnPropertyChanged(nameof(OutlineLinkText));
+    }
+
     /// <summary>Choices for the Point of View box: every character, plus first person.</summary>
     public IEnumerable<string> PointOfViewChoices => (Shell.Project?.GetEntities(EntityKind.Character).Select(static character => character.Name) ?? [])
         .Order(StringComparer.CurrentCultureIgnoreCase)
@@ -223,6 +236,7 @@ public sealed partial class ChapterDocumentViewModel : DocumentViewModel {
 
     public override void OnActivated() {
         RefreshSnapshots();
+        RefreshForgeStage();
         OnPropertyChanged(nameof(PointOfViewChoices));
     }
 
@@ -487,6 +501,69 @@ public sealed class EntityDocumentViewModel : DocumentViewModel {
             }
         });
         OpenMapCommand = new RelayCommand(() => Shell.OpenRelationshipMapCommand.Execute(null));
+        OpenLinkCommand = new RelayCommand(Shell.OpenForgeTarget);
+        RefreshLinksCommand = new RelayCommand(RefreshLinks);
+        AddStandardFieldsCommand = new RelayCommand(() => {
+            foreach (string label in SuggestedFields.Where(label => ForgeFields.Find(Entity, label) is null).ToList()) {
+                Entity.Attributes.Add(new EntityAttribute(label, ""));
+            }
+        });
+        AddStateCommand = new RelayCommand(() => {
+            // The next standard state field the entry does not have yet, or a blank one.
+            string field = Entity.Kind == EntityKind.Character ? ForgeFields.State.FirstOrDefault(label => Entity.FindState(label) is null) ?? "" : "";
+            Entity.State.Add(new StateValue(field, "", Shell.Project?.Bible.StateAsOf ?? ""));
+        });
+        RemoveStateCommand = new RelayCommand(parameter => {
+            if (parameter is StateValue state) {
+                Entity.State.Remove(state);
+            }
+        });
+    }
+
+    /// <summary>The entry's Novel Forge ID: permanent, and what the bible, outlines and recap call it by.</summary>
+    public string ForgeIdText => Entity.ForgeId;
+
+    /// <summary>The fields Novel Forge keeps for this kind of entry; the editor offers to add the ones that are missing.</summary>
+    public IReadOnlyList<string> SuggestedFields => ForgeFields.For(Entity.Kind);
+
+    /// <summary>Every ID this entry's fields, state and notes name, to click through to.</summary>
+    public IReadOnlyList<ForgeLink> Links { get; private set => SetProperty(ref field, value); } = [];
+
+    /// <summary>Every place in the bible, an outline, the recap or an audit that names this entry's ID.</summary>
+    public IReadOnlyList<ForgeMention> Mentions { get; private set => SetProperty(ref field, value); } = [];
+
+    public string LinksSummary { get; private set => SetProperty(ref field, value); } = "";
+
+    public string MentionsSummary { get; private set => SetProperty(ref field, value); } = "";
+
+    /// <summary>Chapter IDs for the "as of" box of a state value.</summary>
+    public IReadOnlyList<string> ChapterIds { get; private set => SetProperty(ref field, value); } = [];
+
+    public string StateHeading => Entity.Kind == EntityKind.Character ? "Current state" : "Current state (who holds it, where it is, what changed)";
+
+    public ICommand OpenLinkCommand { get; }
+
+    public ICommand RefreshLinksCommand { get; }
+
+    public ICommand AddStandardFieldsCommand { get; }
+
+    public ICommand AddStateCommand { get; }
+
+    public ICommand RemoveStateCommand { get; }
+
+    public void RefreshLinks() {
+        NovelProject? project = Shell.Project;
+        if (project is null) {
+            return;
+        }
+        Links = ForgeLinks.From(project, Entity);
+        int broken = Links.Count(static link => link.IsBroken);
+        LinksSummary = Links.Count == 0 ? "No IDs in this entry's fields yet. Write an ID such as CHR-wren-ashby in a field to link to that entry."
+            : broken == 0 ? "" : $"{broken} of these IDs {(broken == 1 ? "names" : "name")} nothing in the project.";
+        Mentions = ForgeLinks.MentionedIn(project, Entity.ForgeId, Entity);
+        MentionsSummary = Mentions.Count == 0 ? "Nothing in the bible, the outlines or the recap names this entry yet." : "";
+        ChapterIds = project.Chapters.Select(static chapter => chapter.ForgeId).Where(static id => id.Length > 0).ToList();
+        OnPropertyChanged(nameof(ForgeIdText));
     }
 
     /// <summary>Every other story element, for the relationship target box.</summary>
@@ -555,6 +632,7 @@ public sealed class EntityDocumentViewModel : DocumentViewModel {
     public override void OnActivated() {
         RefreshAppearances();
         RefreshRelationships();
+        RefreshLinks();
     }
 
     public void RefreshAppearances() {
@@ -594,6 +672,45 @@ public sealed class StoryBibleDocumentViewModel : DocumentViewModel {
     public NovelProject Project { get; }
 
     public override string Title => Project.IsSeries ? "Series Bible" : "Story Bible";
+
+    public IReadOnlyList<string> SuggestedHeader => ForgeFields.BibleHeader;
+
+    public IReadOnlyList<string> SuggestedPremise => ForgeFields.Premise;
+
+    public IReadOnlyList<string> SuggestedSetting => ForgeFields.Setting;
+
+    public IReadOnlyList<string> SuggestedPlot => ForgeFields.PlotStructure;
+
+    public PlotArc? SelectedArc { get; set => SetProperty(ref field, value); }
+
+    public UnsortedText? SelectedUnsorted { get; set => SetProperty(ref field, value); }
+
+    public string UnsortedHeader => Project.Unsorted.Count == 0 ? "Unsorted" : $"Unsorted ({Project.Unsorted.Count})";
+
+    public ICommand AddArcCommand => field ??= new RelayCommand(() => {
+        PlotArc arc = new("New arc");
+        Project.Arcs.Add(arc);
+        SelectedArc = arc;
+    });
+
+    public ICommand RemoveArcCommand => field ??= new RelayCommand(() => {
+        if (SelectedArc is PlotArc arc && Shell.ConfirmAction($"Remove the arc \"{arc.Name}\" ({arc.ForgeId}) and its {arc.Beats.Count} beat(s)?")) {
+            Project.Arcs.Remove(arc);
+        }
+    }, () => SelectedArc is not null);
+
+    public ICommand RemoveUnsortedCommand => field ??= new RelayCommand(() => {
+        if (SelectedUnsorted is UnsortedText text && Shell.ConfirmAction($"Remove this unsorted text (from {text.Source})? It will no longer be in the project or in an export.")) {
+            Project.Unsorted.Remove(text);
+            OnPropertyChanged(nameof(UnsortedHeader));
+        }
+    }, () => SelectedUnsorted is not null);
+
+    public override void OnActivated() {
+        SelectedArc ??= Project.Arcs.FirstOrDefault();
+        SelectedUnsorted ??= Project.Unsorted.FirstOrDefault();
+        OnPropertyChanged(nameof(UnsortedHeader));
+    }
 
     public override string Glyph => Visuals.BibleGlyph;
 

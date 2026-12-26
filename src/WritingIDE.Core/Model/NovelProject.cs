@@ -5,7 +5,7 @@ using System.ComponentModel;
 namespace WritingIDE.Core.Model;
 
 /// <summary>A novel project: chapters plus every story element. The novel equivalent of a .csproj.</summary>
-public sealed class NovelProject : ObservableObject {
+public sealed partial class NovelProject : ObservableObject {
     public NovelProject() {
         Chapters.CollectionChanged += OnCollectionChanged;
         Entities.CollectionChanged += OnCollectionChanged;
@@ -13,6 +13,7 @@ public sealed class NovelProject : ObservableObject {
         PlotThreads.CollectionChanged += OnCollectionChanged;
         CustomDictionary.CollectionChanged += (_, _) => MarkDirty();
         DisabledRules.CollectionChanged += (_, _) => MarkDirty();
+        InitializeForge();
     }
 
     /// <summary>Raised whenever the set of entities or any entity's names change.</summary>
@@ -42,6 +43,10 @@ public sealed class NovelProject : ObservableObject {
         get;
         set {
             if (SetProperty(ref field, value)) {
+                // The beat sheet is the story's main arc, so it has an arc ID like any other.
+                if ((value is not null) && (value.ForgeId.Length == 0)) {
+                    value.ForgeId = CreateForgeId(ForgeId.Arc, value.Template);
+                }
                 MarkDirty();
             }
         }
@@ -184,6 +189,7 @@ public sealed class NovelProject : ObservableObject {
             }
         }
         MarkDirty();
+        OnForgeCollectionChanged(sender, e);
         if (sender == Entities) {
             EntitiesChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -195,6 +201,10 @@ public sealed class NovelProject : ObservableObject {
             return;
         }
         MarkDirty();
+        if ((sender is Chapter) && (e.PropertyName == nameof(Chapter.BookId)) && !IsLoading) {
+            // Chapters are numbered per book, so moving one to another book renumbers both.
+            RenumberChapters();
+        }
         if ((sender is StoryEntity) && (e.PropertyName is nameof(StoryEntity.Name) or nameof(StoryEntity.Aliases))) {
             EntitiesChanged?.Invoke(this, EventArgs.Empty);
         }

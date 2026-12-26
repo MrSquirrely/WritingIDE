@@ -38,6 +38,8 @@ public sealed class ManuscriptEditor : TextEditor {
     private bool _focusMode;
     private readonly RevisionRenderer _revisions = new();
     private readonly DeletionGenerator _deletions = new();
+    private readonly SceneMarkerGenerator _sceneMarkers;
+    private readonly SceneMarkerGuard _sceneGuard;
     private readonly BookmarkMargin _bookmarks;
     private bool _chordPending;
 
@@ -77,6 +79,11 @@ public sealed class ManuscriptEditor : TextEditor {
             entity => shell.OpenEntity(entity), shell.FindReferences, chapter => shell.OpenChapter(chapter)));
         TextArea.TextView.ElementGenerators.Add(_lenses);
         TextArea.TextView.ElementGenerators.Add(_deletions);
+        SceneMarkerMap sceneMap = new(Document);
+        _sceneMarkers = new SceneMarkerGenerator(sceneMap) { IsEnabled = !shell.ShowSceneMarkers };
+        _sceneGuard = new SceneMarkerGuard(sceneMap) { IsEnabled = !shell.ShowSceneMarkers };
+        TextArea.TextView.ElementGenerators.Add(_sceneMarkers);
+        TextArea.ReadOnlySectionProvider = _sceneGuard;
         // Lenses are as wide as the text area: rebuild them when it is resized (or first laid out, in a new pane).
         TextArea.TextView.SizeChanged += (_, e) => {
             if (e.WidthChanged && _lenses.HasLenses) {
@@ -296,6 +303,7 @@ public sealed class ManuscriptEditor : TextEditor {
 
     public void RefreshHighlighting() {
         _highlighter.IsEnabled = _owner.Shell.HighlightStoryElements;
+        _sceneMarkers.IsEnabled = _sceneGuard.IsEnabled = !_owner.Shell.ShowSceneMarkers;
         TextArea.TextView.Redraw();
     }
 
@@ -712,6 +720,8 @@ public sealed class ManuscriptEditor : TextEditor {
         }) {
             parent.Items.Add(CreateMenuItem(title, "\uE99A", () => _ = _owner.Shell.Ai.RewriteAsync(_owner, start, length, kind)));
         }
+        parent.Items.Add(new Separator());
+        parent.Items.Add(CreateMenuItem("Revise with Story Context...", "\uE99A", () => _ = _owner.Shell.ReviseAsync(_owner, start, length, useAi: true)));
         return parent;
     }
 

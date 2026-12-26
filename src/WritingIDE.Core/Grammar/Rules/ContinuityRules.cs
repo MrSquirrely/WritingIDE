@@ -29,7 +29,19 @@ internal static class Continuity {
     }
 
     public static string? Attribute(StoryEntity entity, params string[] keys) {
-        return entity.Attributes.FirstOrDefault(attribute => keys.Any(key => attribute.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) && (attribute.Value.Trim().Length > 0))?.Value.Trim();
+        // Labels are matched loosely ("Current holder" is found as "Owner"), and Novel Forge's tags and comment
+        // placeholders are not part of the fact: "41 (proposed)" is 41.
+        foreach (string key in keys) {
+            foreach (EntityAttribute attribute in entity.Attributes) {
+                bool matches = attribute.Key.Equals(key, StringComparison.OrdinalIgnoreCase) || ForgeFields.Matches(attribute.Key, key)
+                    || ((ForgeFields.Canonical(entity.Kind, key) is string field) && ForgeFields.Matches(attribute.Key, field));
+                string value = ForgeTags.Strip(attribute.Value);
+                if (matches && (value.Length > 0)) {
+                    return value;
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>Everything the project says about an entity: summary, notes and attributes.</summary>

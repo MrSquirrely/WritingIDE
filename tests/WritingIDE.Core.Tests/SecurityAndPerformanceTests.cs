@@ -9,6 +9,7 @@ using WritingIDE.Core.Search;
 
 namespace WritingIDE.Core.Tests;
 
+[Collection("Recovery store")]
 public sealed class SecurityAndPerformanceTests : IDisposable {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "WritingIDE.Tests", Guid.NewGuid().ToString("N"));
 

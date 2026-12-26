@@ -186,7 +186,7 @@ public static class ImportApplier {
             }
         }
         foreach ((string key, string value) in imported.Attributes) {
-            EntityAttribute? attribute = entity.Attributes.FirstOrDefault(a => a.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+            EntityAttribute? attribute = ForgeFields.Find(entity, key);
             if (attribute is null) {
                 entity.Attributes.Add(new EntityAttribute(key, value));
             }

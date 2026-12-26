@@ -111,6 +111,8 @@ public sealed class ContinuityTests {
     }
 }
 
+// RecoveryStore keeps its folder in a static: the classes that set it must not run at the same time.
+[Collection("Recovery store")]
 public sealed class RecoveryTests : IDisposable {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "WritingIDE.Tests", Guid.NewGuid().ToString("N"));
 

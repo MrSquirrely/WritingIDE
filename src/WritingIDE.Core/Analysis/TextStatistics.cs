@@ -1,3 +1,4 @@
+using WritingIDE.Core.Model;
 using WritingIDE.Core.Text;
 
 namespace WritingIDE.Core.Analysis;
@@ -64,7 +65,14 @@ public sealed record TextStatistics(
     public static int CountWords(string text) {
         int count = 0;
         bool inWord = false;
-        foreach (char c in text) {
+        for (int index = 0; index < text.Length; index++) {
+            char c = text[index];
+            // A Novel Forge scene marker is not prose.
+            if ((c == '<') && SceneMarker.TryRead(text, index, out int length)) {
+                index += length - 1;
+                inWord = false;
+                continue;
+            }
             bool isWordChar = char.IsLetterOrDigit(c) || (inWord && Tokenizer.IsInnerWordJoiner(c));
             if (isWordChar && !inWord) {
                 count++;

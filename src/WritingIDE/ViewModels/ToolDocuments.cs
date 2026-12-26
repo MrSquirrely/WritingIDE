@@ -226,7 +226,8 @@ public sealed class TimelineDocumentViewModel(MainViewModel shell) : DocumentVie
     }
 
     private static string Attribute(StoryEntity entity, string key) {
-        return entity.Attributes.FirstOrDefault(attribute => attribute.Key.Equals(key, StringComparison.OrdinalIgnoreCase))?.Value.Trim() ?? "";
+        // Loose, so a History entry's "When" is found as "Date", the label it had before Novel Forge.
+        return entity.GetField(key).Trim();
     }
 
     /// <summary>Opens the chapter at the character's first mention in it.</summary>

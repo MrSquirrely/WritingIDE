@@ -10,6 +10,14 @@ public partial class RewriteDialog : Muzzle.Theme.Controls.MuzzleWindow {
         SuggestionBox.Text = suggestion;
     }
 
+    /// <summary>The same side-by-side review for a workflow step, with its own title, hint and column labels.</summary>
+    public RewriteDialog(string original, string suggestion, string title, string hint, string originalLabel, string suggestionLabel) : this(original, suggestion) {
+        Title = title;
+        HintText.Text = hint;
+        OriginalLabel.Text = originalLabel;
+        SuggestionLabel.Text = suggestionLabel;
+    }
+
     public string Result => SuggestionBox.Text;
 
     private void OnReplace(object sender, RoutedEventArgs e) {

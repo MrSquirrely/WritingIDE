@@ -1,0 +1,29 @@
+<mz:MuzzleWindow x:Class="WritingIDE.Views.LoreStepDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 Title="Lore: add or update an entry" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
+                 NonClientAreaBackground="{DynamicResource ChromeBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="OpenButton" Style="{StaticResource PrimaryDialogButton}" Content="Open the entry" IsDefault="True" Click="OnOpen" ToolTip="Adds the entry if it is new, with the standard fields to fill in by hand" />
+        <Button x:Name="AiButton" Style="{StaticResource DialogButton}" Content="Draft the fields with AI..." Click="OnDraft" ToolTip="Sends the premise, the setting, the index of entries and this entry. You approve each field before it is saved." />
+        <Button Style="{StaticResource DialogButton}" Content="Cancel" IsCancel="True" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="18,14,18,16">
+      <TextBlock Text="Add or update one entry" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,0"
+                 Text="One entry of the bible: a character, a place, a rule of the world. Type a new name to add it, or the name of an entry you have to update it. Nothing else in the project changes." />
+      <TextBlock Style="{StaticResource FormLabel}" Text="Name" />
+      <ComboBox x:Name="NameBox" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.Name="Entry name" />
+      <TextBlock Style="{StaticResource FormLabel}" Text="Type" />
+      <ComboBox x:Name="KindBox" DisplayMemberPath="DisplayName" HorizontalAlignment="Left" Width="226" AutomationProperties.Name="Entry type" />
+      <TextBlock x:Name="ExistingText" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" />
+      <TextBlock Style="{StaticResource FormLabel}" Text="The idea, in a line or two (for the AI; optional)" />
+      <TextBox x:Name="IdeaBox" Style="{StaticResource FormTextBox}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" VerticalContentAlignment="Top" AutomationProperties.Name="The idea" />
+    </StackPanel>
+  </DockPanel>
+</mz:MuzzleWindow>

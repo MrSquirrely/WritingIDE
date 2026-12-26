@@ -1,0 +1,45 @@
+<mz:MuzzleWindow x:Class="WritingIDE.Views.LoreReclassifyDialog" Icon="/Assets/WritingIDE.ico"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mz="http://schemas.muzzle.dev/wpf"
+                 xmlns:vm="clr-namespace:WritingIDE.ViewModels"
+                 Title="Reclassify Lore entries" Width="980" Height="620" MinWidth="760" MinHeight="420"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource SurfaceBrush}" FontSize="13"
+                 NonClientAreaBackground="{DynamicResource ChromeBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="16,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ApplyButton" Style="{StaticResource PrimaryDialogButton}" Content="Reclassify" IsDefault="True" Click="OnApply" />
+          <Button Style="{StaticResource DialogButton}" Content="Not now" IsCancel="True" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource LinkButton}" Content="Use the suggestions" Click="OnUseSuggestions" Margin="0,0,14,0" />
+          <Button Style="{StaticResource LinkButton}" Content="Keep all as Lore" Click="OnKeepAll" Margin="0,0,14,0" />
+          <TextBlock x:Name="StateText" Foreground="{DynamicResource LabelBrush}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
+      <TextBlock Text="Reclassify Lore entries" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LabelBrush}" Margin="0,4,0,0"
+                 Text="Novel Forge has no single &quot;Lore&quot; type. It keeps world rules, cultures, terms, history and items apart. Choose what each of your Lore entries really is. An entry keeps its name, fields, notes and links; its ID keeps its name part and takes the new type's prefix, and the old ID is rewritten wherever the bible, an outline or the recap names it. Chapter prose is not touched. An entry left as Lore is exported as a term." />
+    </StackPanel>
+    <DataGrid x:Name="Grid" Style="{StaticResource IdeDataGrid}" IsReadOnly="False" Margin="16,0,16,12" AutomationProperties.Name="Lore entries">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Entry" Binding="{Binding Name}" IsReadOnly="True" Width="190" />
+        <DataGridTextColumn Header="Category" Binding="{Binding Category}" IsReadOnly="True" Width="130" />
+        <DataGridTemplateColumn Header="Becomes" Width="150">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <ComboBox ItemsSource="{x:Static vm:LoreRow.Kinds}" DisplayMemberPath="DisplayName" SelectedItem="{Binding Kind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,1"
+                        AutomationProperties.Name="What this entry becomes" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="ID afterwards" Binding="{Binding NewId}" IsReadOnly="True" Width="200" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" />
+        <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" IsReadOnly="True" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</mz:MuzzleWindow>

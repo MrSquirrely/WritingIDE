@@ -55,9 +55,10 @@
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="{x:Type vm:ChapterNode}">
-      <StackPanel Orientation="Horizontal" Margin="0,1" ToolTip="{Binding Chapter.Synopsis}">
+      <StackPanel Orientation="Horizontal" Margin="0,1" ToolTip="{Binding ToolTip}">
         <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" Foreground="{Binding GlyphBrush}" Margin="0,0,6,0" />
         <TextBlock Text="{Binding Chapter.Title}" />
+        <TextBlock Text="{Binding Stage, StringFormat='  {0}'}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="{x:Type vm:EntityNode}">
@@ -79,6 +80,9 @@
           </StackPanel>
           <TextBlock Style="{StaticResource FormLabel}" Text="Status" />
           <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding Chapter.Status}" />
+          <TextBlock Style="{StaticResource FormLabel}" Text="Novel Forge stage" />
+          <TextBlock TextWrapping="Wrap"><Run Text="{Binding Chapter.ForgeId, Mode=OneWay}" FontFamily="{DynamicResource Muzzle.FontFamily.Mono}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" /> <Run Text="{Binding ForgeStageText, Mode=OneWay}" /></TextBlock>
+          <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Padding="0,3" Command="{Binding OpenOutlineCommand}" Content="{Binding OutlineLinkText}" />
           <TextBlock Style="{StaticResource FormLabel}" Text="Point of view" />
           <ComboBox IsEditable="True" ItemsSource="{Binding PointOfViewChoices}" Text="{Binding Chapter.PointOfView, UpdateSourceTrigger=LostFocus}"
                     mz:MuzzleAssist.Placeholder="Detect automatically" AutomationProperties.Name="Point of view" />
@@ -243,7 +247,9 @@
         <MenuItem Header="_Save All" Command="{Binding SaveAllCommand}" InputGestureText="Ctrl+S" />
         <Separator />
         <MenuItem Header="_Import..." Command="{Binding ImportCommand}" InputGestureText="Ctrl+Shift+I" />
+        <MenuItem Header="Import Novel _Forge Project..." Command="{Binding ImportForgeCommand}" />
         <MenuItem Header="_Export..." Command="{Binding ExportCommand}" InputGestureText="Ctrl+Shift+E" />
+        <MenuItem Header="Export Novel F_orge Folder..." Command="{Binding ExportForgeCommand}" />
         <Separator />
         <MenuItem Header="Start _Page" Command="{Binding ShowStartPageCommand}" />
         <Separator />
@@ -292,6 +298,7 @@
         <MenuItem Header="_Git Changes" Click="OnShowGit" />
         <Separator />
         <MenuItem Header="_Highlight Story Elements" IsCheckable="True" IsChecked="{Binding HighlightStoryElements}" />
+        <MenuItem Header="Show Scene _Markers" IsCheckable="True" IsChecked="{Binding ShowSceneMarkers}" ToolTip="Novel Forge marks each scene with a comment line. They are kept in the chapter but hidden while you write." />
         <MenuItem Header="_Name Lenses" IsCheckable="True" IsChecked="{Binding ShowNameLenses}" ToolTip="Reference counts above the first mention of each name, like CodeLens" />
         <MenuItem Header="_Comments" IsCheckable="True" IsChecked="{Binding ShowCommentMargin}" />
         <Separator />
@@ -322,8 +329,17 @@
         <MenuItem Header="Add I_tem..." Command="{Binding AddEntityCommand}" CommandParameter="Item" />
         <MenuItem Header="Add _Faction..." Command="{Binding AddEntityCommand}" CommandParameter="Faction" />
         <MenuItem Header="Add _Event..." Command="{Binding AddEntityCommand}" CommandParameter="Event" />
+        <MenuItem Header="Add World R_ule..." Command="{Binding AddEntityCommand}" CommandParameter="Rule" />
+        <MenuItem Header="Add Cultu_re..." Command="{Binding AddEntityCommand}" CommandParameter="Culture" />
+        <MenuItem Header="Add Ter_m..." Command="{Binding AddEntityCommand}" CommandParameter="Term" />
         <Separator />
         <MenuItem Header="Story _Bible" Command="{Binding OpenStoryBibleCommand}" />
+        <MenuItem Header="Chapter _Outline" Command="{Binding OpenOutlineCommand}" />
+        <MenuItem Header="Story Reca_p" Command="{Binding OpenRecapCommand}" />
+        <MenuItem Header="Story Ti_meline (recap)" Command="{Binding OpenStoryTimelineCommand}" />
+        <MenuItem Header="Story Stat_e and Relationships" Command="{Binding OpenStoryStateCommand}" />
+        <MenuItem Header="St_yle Guide" Command="{Binding OpenStyleGuideCommand}" />
+        <MenuItem Header="Reclassify _Lore Entries..." Command="{Binding ReclassifyLoreCommand}" />
         <MenuItem Header="Con_vert to Series..." Command="{Binding ConvertToSeriesCommand}" />
         <Separator />
         <MenuItem Header="_Split Chapter at Caret..." Command="{Binding SplitChapterCommand}" />
@@ -360,6 +376,19 @@
         <MenuItem Header="_Fonts..." Command="{Binding FontsCommand}" />
         <MenuItem Header="_Extensions and API..." Command="{Binding PluginsCommand}" />
         <MenuItem Header="_Options..." Command="{Binding OptionsCommand}" />
+      </MenuItem>
+      <MenuItem Header="Wor_kflow">
+        <MenuItem Header="_Bible: Guided Setup..." Command="{Binding BibleStepCommand}" ToolTip="Asks only about what the bible does not say yet. Changes the bible only." />
+        <MenuItem Header="_Lore: Add or Update an Entry..." Command="{Binding LoreStepCommand}" ToolTip="Adds or updates one entry of the bible." />
+        <MenuItem Header="_Style: Create, Import or Switch..." Command="{Binding StyleStepCommand}" ToolTip="Changes the style guide only. The guide it replaces is saved first." />
+        <Separator />
+        <MenuItem Header="_Outline: Plan This Chapter" Command="{Binding OutlineStepCommand}" ToolTip="Starts the chapter's outline from the state, the threads and how the last chapter ends. Changes the outline only." />
+        <MenuItem Header="Outline: Plan the Scenes with _AI..." Command="{Binding OutlineWithAiCommand}" ToolTip="You read and edit the plan before it replaces the outline." />
+        <MenuItem Header="_Draft: Write the Scenes..." Command="{Binding DraftStepCommand}" ToolTip="Scene by scene from the outline and the style guide. Changes the chapter and the outline's status." />
+        <MenuItem Header="S_ync: Record This Chapter..." Command="{Binding SyncStepCommand}" ToolTip="Records what happened in the finished chapter. You approve every change to the recap, state, threads and arcs." />
+        <MenuItem Header="A_udit: Check This Chapter" Command="{Binding AuditStepCommand}" ToolTip="Reports problems. Changes the audit report only." />
+        <MenuItem Header="_Revise: Rewrite the Selection..." Command="{Binding ReviseStepCommand}" ToolTip="Rewrite the selected passage by hand. The old text is saved as a snapshot first." />
+        <MenuItem Header="Revise the Selection _with AI..." Command="{Binding ReviseWithAiCommand}" ToolTip="The AI rewrites the selected passage to your instruction. The old text is saved as a snapshot first." />
       </MenuItem>
       <MenuItem Header="A_I">
         <MenuItem Header="_Ask About Your Book" Command="{Binding Ai.ChatCommand}" />

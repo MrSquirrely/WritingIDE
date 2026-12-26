@@ -231,8 +231,34 @@ public sealed class FolderNode(string name, EntityKind? kind) : TreeNode {
     public override Brush GlyphBrush => Kind is null ? Visuals.ChapterBrush : Visuals.FolderBrush;
 }
 
-public sealed class ChapterNode(Chapter chapter) : TreeNode {
-    public Chapter Chapter { get; } = chapter;
+public sealed class ChapterNode : TreeNode {
+    public ChapterNode(Chapter chapter) {
+        Chapter = chapter;
+        chapter.PropertyChanged += (_, e) => {
+            if (e.PropertyName is nameof(Chapter.Outline) or nameof(Chapter.Audit) or nameof(Chapter.IsSynced) or nameof(Chapter.Text) or nameof(Chapter.ForgeId) or nameof(Chapter.Synopsis)) {
+                OnPropertyChanged(nameof(Stage));
+                OnPropertyChanged(nameof(ToolTip));
+            }
+        };
+    }
+
+    public Chapter Chapter { get; }
+
+    /// <summary>The chapter's Novel Forge stage, shown after its title: outlined, drafted, synced or audited.</summary>
+    public string Stage => NovelProject.GetStage(Chapter) is ForgeStage stage and not ForgeStage.None ? stage.ToString().ToLowerInvariant() : "";
+
+    public string ToolTip => string.Join(Environment.NewLine, new[] { $"{Chapter.ForgeId}  {DescribeStage(Chapter, !string.IsNullOrWhiteSpace(Chapter.Text))}".Trim(), Chapter.Synopsis }.Where(static line => line.Length > 0));
+
+    /// <summary>"Drafted, not synced yet" and the like: the stage with what the next step of the cycle is.</summary>
+    public static string DescribeStage(Chapter chapter, bool hasText) {
+        if (chapter.IsSynced) {
+            return chapter.Audit is null ? "Synced: recorded in the recap and the state. Not audited yet." : "Audited.";
+        }
+        if (hasText) {
+            return chapter.Outline is null ? "Drafted (no outline). Not synced yet." : "Drafted. Not synced yet.";
+        }
+        return chapter.Outline is null ? "Not started: no outline and no prose." : "Outlined. Not drafted yet.";
+    }
 
     public override string Glyph => Visuals.ChapterGlyph;
 
