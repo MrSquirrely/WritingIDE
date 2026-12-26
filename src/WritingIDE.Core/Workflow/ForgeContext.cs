@@ -30,7 +30,7 @@ public static class ForgeOrder {
         }
         List<Chapter> later = chapters.Skip(index + 1).Where(static other => other.IsSynced).ToList();
         if (later.Count > 0) {
-            warnings.Add($"{Name(later[0])}{(later.Count > 1 ? $" and {later.Count - 1} more after it" : "")} is already synced. A state value stamped with a later chapter is left as it is unless you tick it.");
+            warnings.Add($"{Name(later[0])}{(later.Count > 1 ? $" and {later.Count - 1} more after it are" : " is")} already synced. A state value stamped with a later chapter is left as it is unless you tick it.");
         }
         if (chapter.IsSynced) {
             warnings.Add($"{Name(chapter)} was synced before. Syncing it again updates its recap and anything you accept below.");
